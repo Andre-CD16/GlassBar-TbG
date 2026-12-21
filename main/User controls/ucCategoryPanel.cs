@@ -73,8 +73,8 @@ namespace client.User_controls
             this.Controls.Add(lblMeta);
 
             // Boutons
-            btnOpenFolder = new ModernButton { Style = ModernButton.Kind.Outline, Text = Lang.T("panel.openFolder"), Font = Theme.UiFont(9.75F) };
-            btnOpenFolder.Click += OpenFolder;
+            btnOpenFolder = new ModernButton { Style = ModernButton.Kind.Outline, Text = Lang.T("panel.addDesktop"), Font = Theme.UiFont(9.75F) };
+            btnOpenFolder.Click += AddToDesktop;
             btnEdit = new ModernButton { Style = ModernButton.Kind.Subtle, Text = Lang.T("panel.editGroup"), Font = Theme.UiFontSemibold(9.75F) };
             btnEdit.Click += cmdDelete_Click;
             foreach (ModernButton b in new[] { btnOpenFolder, btnEdit })
@@ -208,11 +208,49 @@ namespace client.User_controls
             LayoutCard();
         }
 
-        // Ouvre le dossier des raccourcis en sélectionnant celui du groupe (à épingler)
-        public void OpenFolder(object sender, EventArgs e)
+        // Chemin du raccourci du groupe ; on le recrée s'il a disparu (ancienne version, renommage...)
+        private string EnsureGroupShortcut()
         {
             string filePath = Path.Combine(Paths.ShortcutsPath, Regex.Replace(Category.Name, @"_+", " ") + ".lnk");
-            System.Diagnostics.Process.Start("explorer.exe", string.Format("/select,\"{0}\"", @filePath));
+            if (!File.Exists(filePath))
+            {
+                Directory.CreateDirectory(Paths.ShortcutsPath);
+                Category.RecreateShortcut();
+            }
+            return filePath;
+        }
+
+        // Ouvre le dossier des raccourcis en sélectionnant celui du groupe (clic sur la carte)
+        public void OpenFolder(object sender, EventArgs e)
+        {
+            try
+            {
+                string filePath = EnsureGroupShortcut();
+                System.Diagnostics.Process.Start("explorer.exe", string.Format("/select,\"{0}\"", @filePath));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Lang.T("panel.desktopError", ex.Message), AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        // Copie le raccourci du groupe sur le bureau : il ne reste qu'à faire clic droit > Épingler à la barre des tâches
+        // (Windows ne permet pas à un programme d'épingler lui-même, c'est volontaire)
+        private void AddToDesktop(object sender, EventArgs e)
+        {
+            try
+            {
+                string source = EnsureGroupShortcut();
+                string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                string target = Path.Combine(desktop, Path.GetFileName(source));
+                File.Copy(source, target, true);
+                MessageBox.Show(Lang.T("panel.desktopDone", Path.GetFileNameWithoutExtension(source)), AppInfo.Name,
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Lang.T("panel.desktopError", ex.Message), AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
 
         private void cmdDelete_Click(object sender, EventArgs e)
