@@ -516,6 +516,8 @@ namespace client.Forms
                 Margin = Padding.Empty
             };
 
+            pnlGroups.HandleCreated += (s, e) => Theme.ApplyScrollbars(pnlGroups); // barre de défilement assortie au thème
+
             lblEmpty = NewLabel(Lang.T("client.empty"), Theme.UiFont(10.5F), Theme.Sub, Theme.Bg);
             lblEmpty.Margin = new Padding(0, Theme.S(8), 0, 0);
 

@@ -61,6 +61,11 @@ namespace client.Forms
             Client = client;
             IsNew = true;
 
+            // Valeurs affichées = valeurs réelles par défaut du groupe
+            lblIconSize.Text = Category.IconSize.ToString();
+            lblIconSeparation.Text = Category.Separation.ToString();
+            lblOpacity.Text = Category.Opacity.ToString();
+
             // Setting default control values
             cmdDelete.Visible = false;
             cmdSave.Left += 70;
@@ -187,7 +192,6 @@ namespace client.Forms
 
             //ucPsc.Location = new Point(25 * (int)(frmClient.eDpi / 96), (pnlShortcuts.Controls.Count * 50 * (int)(frmClient.eDpi / 96)) - 50 * (int)(frmClient.eDpi / 96));
             
-            pnlShortcuts.AutoScroll = true;
 
         }
 
@@ -954,7 +958,8 @@ namespace client.Forms
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            Theme.ApplyTitleBar(this.Handle, true, this.BackColor, Color.White);
+            Theme.ApplyTitleBar(this.Handle, !Theme.Light, Theme.Bg, Theme.Text);
+            Theme.ApplyScrollbars(this);
         }
 
         // ---------- Traduction de la fenêtre ----------
@@ -1352,6 +1357,7 @@ namespace client.Forms
         private void cmdAddGroupIcon_BackgroundImageChanged(object sender, EventArgs e)
         {
             cmdAddGroupIcon.Tag = "Changed";
+            pnlGroupIcon.Invalidate(); // cadre en trait plein maintenant qu'il y a une icône
         }
 
         public static Bitmap BitmapFromFile(string path)
@@ -1476,6 +1482,13 @@ namespace client.Forms
         // =================================================================================
 
         private Panel cardShortcuts;
+        private RoundedPanel nameBox;
+
+        // Texte d'exemple ("Nommez le nouveau groupe...") en gris, vrai nom en couleur normale
+        private void UpdateNameColor()
+        {
+            txtGroupName.ForeColor = txtGroupName.Text == Lang.T("group.namePlaceholder") ? Theme.Sub : Theme.Text;
+        }
         private Label lblNameTitle, lblIconHint, lblShortcutsTitle, lblAppearanceTitle, lblBackgroundTitle;
         private Label lblStOpacity, lblStIconSize, lblStSeparation, lblStWidth;
         private Stepper stOpacity, stIconSize, stSeparation, stWidth;
@@ -1504,14 +1517,20 @@ namespace client.Forms
 
             Color error = Theme.Danger;
 
+            // Tout est placé par LayoutEditor : on retire les ancrages d'origine (ils étiraient le cadre de l'icône)
+            foreach (Control c in new Control[] { pnlGroupIcon, pnlColor, pnlArguments, pnlEnd, pnlShortcuts, txtGroupName,
+                                                  lblErrorTitle, lblErrorIcon, lblErrorShortcut, lblErrorNum, pnlAllowOpenAll,
+                                                  pnlCustomColor, pnlCustomColor1, cmdAddGroupIcon, cmdAddShortcut, lblAddShortcut })
+            {
+                c.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            }
+            pnlGroupIcon.AutoSize = false;
+            pnlShortcuts.HandleCreated += (s, e) => Theme.ApplyScrollbars(pnlShortcuts);
+
             // ---------- En-tête : icône + nom ----------
             pnlGroupIcon.BackColor = Theme.Bg;
             pnlGroupIcon.Cursor = Cursors.Hand;
             pnlGroupIcon.Paint += PaintGroupIconBox;
-            cmdAddGroupIcon.FlatStyle = FlatStyle.Flat;
-            cmdAddGroupIcon.FlatAppearance.BorderSize = 0;
-            cmdAddGroupIcon.FlatAppearance.MouseOverBackColor = Theme.AccentSoft;
-            cmdAddGroupIcon.FlatAppearance.MouseDownBackColor = Theme.AccentSoft;
             cmdAddGroupIcon.BackColor = Theme.AccentSoft;
             cmdAddGroupIcon.BackgroundImageLayout = ImageLayout.Zoom;
             cmdAddGroupIcon.Cursor = Cursors.Hand;
@@ -1525,10 +1544,17 @@ namespace client.Forms
 
             lblNameTitle = NewLabel(Lang.T("group.nameTitle"), Theme.UiFont(9F), Theme.Sub, Theme.Bg);
             Controls.Add(lblNameTitle);
-            txtGroupName.BorderStyle = BorderStyle.FixedSingle;
+            nameBox = new RoundedPanel { Radius = 8, FillColor = Theme.Card, BorderColor = Theme.ToggleBorder, BackColor = Theme.Bg };
+            Controls.Add(nameBox);
+            txtGroupName.Parent = nameBox;
+            txtGroupName.BorderStyle = BorderStyle.None;
             txtGroupName.BackColor = Theme.Card;
-            txtGroupName.ForeColor = Theme.Text;
             txtGroupName.Font = Theme.UiFont(13F);
+            txtGroupName.Enter += (s, e) => { nameBox.BorderColor = Theme.AccentText; nameBox.Invalidate(); };
+            txtGroupName.Leave += (s, e) => { nameBox.BorderColor = Theme.ToggleBorder; nameBox.Invalidate(); };
+            txtGroupName.TextChanged += (s, e) => UpdateNameColor();
+            nameBox.Click += (s, e) => txtGroupName.Focus();
+            UpdateNameColor();
             lblIconHint = NewLabel(Lang.T("group.iconHint"), Theme.UiFont(9F), Theme.AccentText, Theme.Bg);
             Controls.Add(lblIconHint);
             lblErrorTitle.ForeColor = error; lblErrorTitle.BackColor = Theme.Bg;
@@ -1549,13 +1575,12 @@ namespace client.Forms
             pnlShortcuts.ControlRemoved += (s, e) => LayoutEditor();
 
             pnlAddShortcut.Parent = cardShortcuts;
+            pnlAddShortcut.AutoSize = false; // sinon le panneau garde sa grande taille d'origine
+            pnlAddShortcut.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             pnlAddShortcut.BackColor = Theme.Card;
             pnlAddShortcut.Cursor = Cursors.Hand;
             pnlAddShortcut.Paint += PaintAddShortcut;
-            cmdAddShortcut.FlatStyle = FlatStyle.Flat;
-            cmdAddShortcut.FlatAppearance.BorderSize = 0;
             cmdAddShortcut.BackColor = Theme.Card;
-            cmdAddShortcut.FlatAppearance.MouseOverBackColor = Theme.Card;
             cmdAddShortcut.BackgroundImage = IconLibrary.RenderUiGlyph(IconLibrary.UiPlus, Theme.AccentText, S(18));
             cmdAddShortcut.BackgroundImageLayout = ImageLayout.Center;
             lblAddShortcut.AutoSize = true;
@@ -1663,7 +1688,6 @@ namespace client.Forms
                 pnlEnd.Controls.Add(b);
             }
 
-            ClientSize = new Size(S(720), ClientSize.Height);
             modernReady = true;
             ResumeLayout(false);
             LayoutEditor();
@@ -1729,6 +1753,11 @@ namespace client.Forms
         }
 
         // Place tous les éléments (appelé à chaque changement : ajout/suppression de raccourci, sélection...)
+        // Fenêtre en paysage :  [ icône + nom                                   ]
+        //                       [ Raccourcis (liste)  |  Apparence / détails      ]
+        //                       [ Supprimer                    Fermer  Enregistrer ]
+        private const int EditorWidth = 1120;
+
         private void LayoutEditor()
         {
             if (!modernReady || layingOut) return;
@@ -1737,7 +1766,10 @@ namespace client.Forms
             try
             {
                 int pad = S(32);
-                int w = S(720) - 2 * pad;
+                int w = S(EditorWidth) - 2 * pad;
+                int gap = S(20);
+                int rightW = S(500);
+                int leftW = w - rightW - gap;
 
                 // En-tête
                 pnlGroupIcon.Bounds = new Rectangle(pad, S(28), S(76), S(76));
@@ -1745,19 +1777,63 @@ namespace client.Forms
                 int textLeft = pad + S(96);
                 lblNameTitle.Location = new Point(textLeft, S(26));
                 lblErrorTitle.Location = new Point(lblNameTitle.Right + S(12), S(26));
-                txtGroupName.Bounds = new Rectangle(textLeft, S(48), w - S(96), txtGroupName.Height);
-                lblIconHint.Location = new Point(textLeft, txtGroupName.Bottom + S(8));
+                nameBox.Bounds = new Rectangle(textLeft, S(48), leftW - S(96), S(44));
+                txtGroupName.Bounds = new Rectangle(S(14), (nameBox.Height - txtGroupName.Height) / 2, nameBox.Width - S(28), txtGroupName.Height);
+                lblIconHint.Location = new Point(textLeft, nameBox.Bottom + S(8));
                 lblErrorIcon.Location = new Point(pad, pnlGroupIcon.Bottom + S(2));
-                int y = Math.Max(pnlGroupIcon.Bottom, lblIconHint.Bottom) + S(22);
+                int top = Math.Max(pnlGroupIcon.Bottom, lblIconHint.Bottom) + S(22);
 
-                // Carte "Raccourcis"
+                // Colonne de droite : "Apparence" (ou détails du raccourci sélectionné)
+                int innerLeft = S(20);
+                lblAppearanceTitle.Location = new Point(innerLeft, S(16));
+                lblBackgroundTitle.Location = new Point(innerLeft, S(48));
+                int cx = innerLeft, cy = S(70);
+                foreach (ChipButton chip in styleChips.Values)
+                {
+                    if (cx + chip.Width > rightW - innerLeft) { cx = innerLeft; cy += chip.Height + S(8); }
+                    chip.Location = new Point(cx, cy);
+                    cx += chip.Width + S(8);
+                }
+                if (pnlCustomColor.Visible)
+                {
+                    if (cx + S(56) > rightW - innerLeft) { cx = innerLeft; cy += S(42); }
+                    pnlCustomColor.Location = new Point(cx + S(2), cy + S(6));
+                    pnlCustomColor1.Location = new Point(cx + S(30), cy + S(6));
+                }
+                int rowY = cy + S(34) + S(20);
+                Label[] labels = { lblStOpacity, lblStIconSize, lblStSeparation, lblStWidth };
+                Stepper[] steppers = { stOpacity, stIconSize, stSeparation, stWidth };
+                for (int i = 0; i < steppers.Length; i++)
+                {
+                    steppers[i].Location = new Point(rightW - innerLeft - steppers[i].Width, rowY);
+                    labels[i].Location = new Point(innerLeft, rowY + (steppers[i].Height - labels[i].Height) / 2);
+                    rowY += S(46);
+                }
+                lblErrorNum.Location = new Point(innerLeft, rowY - S(6));
+                pnlAllowOpenAll.Location = new Point(innerLeft, rowY + S(10));
+                int appearanceH = pnlAllowOpenAll.Bottom + S(18);
+                int detailsH = pnlArguments.Visible ? pnlArguments.Height : 0;
+
+                // Hauteur de la rangée : au moins celle de la carte "Apparence", et assez pour 5 raccourcis
                 int count = pnlShortcuts.Controls.Count;
-                lblShortcutsTitle.Text = Lang.T("group.shortcutsTitle", count);
-                int innerW = w - S(24);
                 int rowH = count > 0 ? pnlShortcuts.Controls[0].Height : S(50);
+                int listChrome = S(48) + S(8) + S(46) + S(32); // titre + marge + "Ajouter" + marge du bas
+                int cardH = Math.Max(Math.Max(appearanceH, detailsH), listChrome + 5 * rowH);
+
+                pnlColor.Bounds = new Rectangle(pad + leftW + gap, top, rightW, cardH);
+                pnlArguments.Location = new Point(pad + leftW + gap, top);
+                pnlArguments.Width = rightW;
+
+                // Colonne de gauche : carte "Raccourcis", la liste défile si elle est trop longue
+                lblShortcutsTitle.Text = Lang.T("group.shortcutsTitle", count);
+                int innerW = leftW - S(24);
+                int listMax = cardH - listChrome;
+                int listH = Math.Min(count * rowH, listMax);
+                bool scroll = count * rowH > listMax;
                 pnlShortcuts.Visible = count > 0;
-                pnlShortcuts.Bounds = new Rectangle(S(12), S(48), innerW, Math.Max(1, Math.Min(count, 5) * rowH));
-                int rowWidth = innerW - (count > 5 ? SystemInformation.VerticalScrollBarWidth + S(2) : 0);
+                pnlShortcuts.Bounds = new Rectangle(S(12), S(48), innerW, Math.Max(1, listH));
+                pnlShortcuts.AutoScroll = scroll;
+                int rowWidth = innerW - (scroll ? SystemInformation.VerticalScrollBarWidth + S(2) : 0);
                 foreach (Control row in pnlShortcuts.Controls) row.Width = rowWidth;
 
                 int addTop = count > 0 ? pnlShortcuts.Bottom + S(8) : S(48);
@@ -1768,61 +1844,20 @@ namespace client.Forms
                 cmdAddShortcut.Bounds = new Rectangle(x0, (S(46) - plus) / 2, plus, plus);
                 lblAddShortcut.Location = new Point(x0 + plus + S(6), (S(46) - lblAddShortcut.Height) / 2);
                 lblErrorShortcut.Location = new Point(S(16), pnlAddShortcut.Bottom + S(6));
-                cardShortcuts.Bounds = new Rectangle(pad, y, w, pnlAddShortcut.Bottom + S(32));
-                y = cardShortcuts.Bottom + S(16);
-
-                // Carte "Apparence"
-                int innerLeft = S(20);
-                lblAppearanceTitle.Location = new Point(innerLeft, S(16));
-                lblBackgroundTitle.Location = new Point(innerLeft, S(48));
-                int cx = innerLeft, cy = S(70);
-                foreach (ChipButton chip in styleChips.Values)
-                {
-                    if (cx + chip.Width > w - innerLeft) { cx = innerLeft; cy += chip.Height + S(8); }
-                    chip.Location = new Point(cx, cy);
-                    cx += chip.Width + S(8);
-                }
-                if (pnlCustomColor.Visible)
-                {
-                    if (cx + S(56) > w - innerLeft) { cx = innerLeft; cy += S(42); }
-                    pnlCustomColor.Location = new Point(cx + S(2), cy + S(6));
-                    pnlCustomColor1.Location = new Point(cx + S(30), cy + S(6));
-                }
-                int gridTop = cy + S(34) + S(20);
-                int gap = S(28);
-                int colW = (w - 2 * innerLeft - gap) / 2;
-                Label[] labels = { lblStOpacity, lblStIconSize, lblStSeparation, lblStWidth };
-                Stepper[] steppers = { stOpacity, stIconSize, stSeparation, stWidth };
-                for (int i = 0; i < steppers.Length; i++)
-                {
-                    int colX = innerLeft + (i % 2) * (colW + gap);
-                    int rowY = gridTop + (i / 2) * S(46);
-                    steppers[i].Location = new Point(colX + colW - steppers[i].Width, rowY);
-                    labels[i].Location = new Point(colX, rowY + (steppers[i].Height - labels[i].Height) / 2);
-                }
-                int afterGrid = gridTop + 2 * S(46);
-                lblErrorNum.Location = new Point(innerLeft, afterGrid - S(6));
-                pnlAllowOpenAll.Location = new Point(innerLeft, afterGrid + S(10));
-                pnlColor.Bounds = new Rectangle(pad, y, w, pnlAllowOpenAll.Bottom + S(18));
-
-                // Carte des détails d'un raccourci (même emplacement que "Apparence")
-                pnlArguments.Location = new Point(pad, y);
-                pnlArguments.Width = w;
-                int slotBottom = pnlArguments.Visible ? pnlArguments.Bottom : pnlColor.Bottom;
+                cardShortcuts.Bounds = new Rectangle(pad, top, leftW, cardH);
 
                 // Boutons du bas
-                pnlEnd.Bounds = new Rectangle(pad, slotBottom + S(20), w, S(44));
+                pnlEnd.Bounds = new Rectangle(pad, top + cardH + S(20), w, S(44));
                 btnSave2.Location = new Point(w - btnSave2.Width, 0);
                 btnExit2.Location = new Point(btnSave2.Left - S(10) - btnExit2.Width, 0);
                 btnDelete2.Location = new Point(0, 0);
                 cmdDelete.Location = btnDelete2.Location; // la confirmation s'affiche près de ce bouton
 
-                // Hauteur de la fenêtre : tout le contenu, sans dépasser l'écran (sinon défilement)
-                int wanted = pnlEnd.Bottom + S(24) - AutoScrollPosition.Y * 0;
-                int maxHeight = Screen.FromControl(this).WorkingArea.Height - S(80);
-                int height = Math.Min(wanted, maxHeight);
-                if (ClientSize.Width != S(720) || ClientSize.Height != height)
-                    ClientSize = new Size(S(720), height);
+                // Taille de la fenêtre
+                int width = S(EditorWidth);
+                int height = Math.Min(pnlEnd.Bottom + S(24), Screen.FromControl(this).WorkingArea.Height - S(60));
+                if (ClientSize.Width != width || ClientSize.Height != height)
+                    ClientSize = new Size(width, height);
             }
             finally
             {
@@ -1868,8 +1903,12 @@ namespace client.Forms
             using (System.Drawing.Drawing2D.GraphicsPath path = Theme.RoundedRect(r, S(16)))
             {
                 using (SolidBrush b = new SolidBrush(Theme.AccentSoft)) e.Graphics.FillPath(b, path);
-                using (Pen p = new Pen(iconHover ? Theme.AccentText : Theme.ToggleBorder, 1.5f) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dash })
+                bool empty = (string)cmdAddGroupIcon.Tag == "Unchanged";
+                using (Pen p = new Pen(iconHover ? Theme.AccentText : (empty ? Theme.ToggleBorder : Theme.Border), 1.5f))
+                {
+                    if (empty) p.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
                     e.Graphics.DrawPath(p, path);
+                }
             }
         }
 }

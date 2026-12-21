@@ -30,7 +30,9 @@ namespace client.Forms
         private PictureBox logoPreview;
         private ModernButton btnDefaultLogo;
         private readonly List<PictureBox> previews = new List<PictureBox>();
-        private RoundedPanel colorCard;
+        private RoundedPanel colorCard, shapeCard, previewCard;
+        private Label lblTitle, lblSubtitle, lblFavorites;
+        private ModernButton btnImportLogo, btnSave, btnCancel;
 
         public frmAppearance()
         {
@@ -50,35 +52,33 @@ namespace client.Forms
             try { Icon = IconLibrary.ToIcon(IconLibrary.CurrentAppLogo(64)); } catch { }
 
             int pad = Theme.S(28);
-            int width = Theme.S(640);
-            int inner = width - 2 * pad;
 
-            Controls.Add(NewLabel(Lang.T("appearance.title"), Theme.UiFontSemibold(16F), Theme.Text, Theme.Bg, new Point(pad - Theme.S(2), pad - Theme.S(6))));
-            Controls.Add(NewLabel(Lang.T("appearance.subtitle"), Theme.UiFont(9.75F), Theme.Sub, Theme.Bg, new Point(pad, pad + Theme.S(28))));
-            int y = pad + Theme.S(64);
+            lblTitle = NewLabel(Lang.T("appearance.title"), Theme.UiFontSemibold(16F), Theme.Text, Theme.Bg, new Point(pad - Theme.S(2), pad - Theme.S(6)));
+            lblSubtitle = NewLabel(Lang.T("appearance.subtitle"), Theme.UiFont(9.75F), Theme.Sub, Theme.Bg, new Point(pad, pad + Theme.S(28)));
+            Controls.Add(lblTitle);
+            Controls.Add(lblSubtitle);
 
             // ---------- Couleur de l'application ----------
-            colorCard = NewCard(new Rectangle(pad, y, inner, Theme.S(150)));
+            colorCard = NewCard(Rectangle.Empty);
             colorCard.Controls.Add(NewLabel(Lang.T("appearance.color"), Theme.UiFontSemibold(10.5F), Theme.Text, Theme.Card, new Point(Theme.S(18), Theme.S(14))));
 
             int x = Theme.S(16);
             foreach (string hex in Palette)
             {
-                ColorSwatch sw = new ColorSwatch { Swatch = ColorTranslator.FromHtml(hex), Bounds = new Rectangle(x, Theme.S(44), Theme.S(44), Theme.S(44)), ParentColor = Theme.Card, AccessibleName = hex };
+                ColorSwatch sw = new ColorSwatch { Swatch = ColorTranslator.FromHtml(hex), Bounds = new Rectangle(x, Theme.S(46), Theme.S(44), Theme.S(44)), ParentColor = Theme.Card, AccessibleName = hex };
                 string chosen = hex;
                 sw.Click += (s, e) => { color = chosen; RefreshAll(); };
                 colorCard.Controls.Add(sw);
                 paletteSwatches.Add(sw);
                 x += Theme.S(52);
             }
-            rainbow = new ColorSwatch { Rainbow = true, Bounds = new Rectangle(x, Theme.S(44), Theme.S(44), Theme.S(44)), ParentColor = Theme.Card, AccessibleName = Lang.T("appearance.custom") };
+            rainbow = new ColorSwatch { Rainbow = true, Bounds = new Rectangle(x, Theme.S(46), Theme.S(44), Theme.S(44)), ParentColor = Theme.Card, AccessibleName = Lang.T("appearance.custom") };
             rainbow.Click += (s, e) => PickCustomColor();
             colorCard.Controls.Add(rainbow);
             new ToolTip().SetToolTip(rainbow, Lang.T("appearance.custom"));
 
             btnAddFavorite = new ModernButton { Style = ModernButton.Kind.Outline, Text = Lang.T("appearance.addFavorite"), Font = Theme.UiFont(9.5F) };
             btnAddFavorite.Size = new Size(btnAddFavorite.IdealWidth(), Theme.S(32));
-            btnAddFavorite.Location = new Point(inner - Theme.S(18) - btnAddFavorite.Width, Theme.S(50));
             btnAddFavorite.Click += (s, e) =>
             {
                 if (!favorites.Contains(color)) favorites.Add(color);
@@ -86,83 +86,125 @@ namespace client.Forms
             };
             colorCard.Controls.Add(btnAddFavorite);
 
-            colorCard.Controls.Add(NewLabel(Lang.T("appearance.favorites"), Theme.UiFont(9F), Theme.Sub, Theme.Card, new Point(Theme.S(18), Theme.S(110))));
+            lblFavorites = NewLabel(Lang.T("appearance.favorites"), Theme.UiFont(9F), Theme.Sub, Theme.Card, new Point(Theme.S(18), Theme.S(106)));
+            colorCard.Controls.Add(lblFavorites);
+            // Les favoris passent à la ligne quand il y en a beaucoup ; la carte s'agrandit avec eux
             favoritesPanel = new FlowLayoutPanel
             {
-                Location = new Point(Theme.S(90), Theme.S(100)),
-                Size = new Size(inner - Theme.S(110), Theme.S(40)),
+                Location = new Point(Theme.S(16), Theme.S(128)),
                 BackColor = Theme.Card,
-                WrapContents = false
+                WrapContents = true,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink
             };
             colorCard.Controls.Add(favoritesPanel);
             Controls.Add(colorCard);
-            y = colorCard.Bottom + Theme.S(14);
 
             // ---------- Forme des icônes ----------
-            RoundedPanel shapeCard = NewCard(new Rectangle(pad, y, inner, Theme.S(100)));
+            shapeCard = NewCard(Rectangle.Empty);
             shapeCard.Controls.Add(NewLabel(Lang.T("appearance.shape"), Theme.UiFontSemibold(10.5F), Theme.Text, Theme.Card, new Point(Theme.S(18), Theme.S(14))));
-            x = Theme.S(16);
             foreach (string sh in Shapes)
             {
                 ChipButton chip = new ChipButton { Text = Lang.T("appearance.shape." + sh), Font = Theme.UiFont(9.75F), ParentColor = Theme.Card, Tag = sh };
                 chip.Size = new Size(chip.IdealWidth(), Theme.S(36));
-                chip.Location = new Point(x, Theme.S(46));
                 string chosen = sh;
                 chip.Click += (s, e) => { shape = chosen; RefreshAll(); };
                 shapeCard.Controls.Add(chip);
                 shapeChips.Add(chip);
-                x += chip.Width + Theme.S(8);
             }
             Controls.Add(shapeCard);
-            y = shapeCard.Bottom + Theme.S(14);
 
             // ---------- Aperçu + logo ----------
-            RoundedPanel previewCard = NewCard(new Rectangle(pad, y, inner, Theme.S(170)));
+            previewCard = NewCard(Rectangle.Empty);
             previewCard.Controls.Add(NewLabel(Lang.T("appearance.preview"), Theme.UiFontSemibold(10.5F), Theme.Text, Theme.Card, new Point(Theme.S(18), Theme.S(14))));
 
             logoPreview = new PictureBox { Bounds = new Rectangle(Theme.S(18), Theme.S(48), Theme.S(56), Theme.S(56)), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Theme.Card };
             previewCard.Controls.Add(logoPreview);
-            previewCard.Controls.Add(NewLabel(AppInfo.Name, Theme.UiFontSemibold(11F), Theme.Text, Theme.Card, new Point(Theme.S(86), Theme.S(52))));
-            previewCard.Controls.Add(NewLabel(Lang.T("appearance.logo"), Theme.UiFont(9F), Theme.Sub, Theme.Card, new Point(Theme.S(87), Theme.S(76))));
+            previewCard.Controls.Add(NewLabel(AppInfo.Name, Theme.UiFontSemibold(11F), Theme.Text, Theme.Card, new Point(Theme.S(86), Theme.S(54))));
+            previewCard.Controls.Add(NewLabel(Lang.T("appearance.logo"), Theme.UiFont(9F), Theme.Sub, Theme.Card, new Point(Theme.S(87), Theme.S(78))));
 
-            ModernButton btnImportLogo = new ModernButton { Style = ModernButton.Kind.Outline, Text = Lang.T("appearance.importLogo"), Font = Theme.UiFont(9.5F) };
+            btnImportLogo = new ModernButton { Style = ModernButton.Kind.Outline, Text = Lang.T("appearance.importLogo"), Font = Theme.UiFont(9.5F) };
             btnImportLogo.Size = new Size(btnImportLogo.IdealWidth(), Theme.S(32));
-            btnImportLogo.Location = new Point(inner - Theme.S(18) - btnImportLogo.Width, Theme.S(50));
             btnImportLogo.Click += (s, e) => ImportLogo();
             previewCard.Controls.Add(btnImportLogo);
 
             btnDefaultLogo = new ModernButton { Style = ModernButton.Kind.Subtle, Text = Lang.T("appearance.defaultLogo"), Font = Theme.UiFont(9.5F) };
             btnDefaultLogo.Size = new Size(btnDefaultLogo.IdealWidth(), Theme.S(32));
-            btnDefaultLogo.Location = new Point(btnImportLogo.Left - Theme.S(8) - btnDefaultLogo.Width, Theme.S(50));
             btnDefaultLogo.Click += (s, e) => { logoPath = ""; RefreshAll(); };
             previewCard.Controls.Add(btnDefaultLogo);
 
-            string[] sample = { "games", "launchers", "web", "computer", "music", "video", "documents", "downloads" };
-            x = Theme.S(18);
+            string[] sample = { "games", "launchers", "web", "computer", "music", "video", "photo", "code", "documents", "downloads" };
             foreach (string id in sample)
             {
-                PictureBox pb = new PictureBox { Bounds = new Rectangle(x, Theme.S(116), Theme.S(44), Theme.S(44)), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Theme.Card, Tag = id };
+                PictureBox pb = new PictureBox { Size = new Size(Theme.S(48), Theme.S(48)), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Theme.Card, Tag = id };
                 previewCard.Controls.Add(pb);
                 previews.Add(pb);
-                x += Theme.S(52);
             }
             Controls.Add(previewCard);
-            y = previewCard.Bottom + Theme.S(20);
 
             // ---------- Boutons ----------
-            ModernButton btnSave = new ModernButton { Style = ModernButton.Kind.Primary, Text = Lang.T("group.save"), Font = Theme.UiFontSemibold(10.5F) };
+            btnSave = new ModernButton { Style = ModernButton.Kind.Primary, Text = Lang.T("group.save"), Font = Theme.UiFontSemibold(10.5F) };
             btnSave.Size = new Size(btnSave.IdealWidth(), Theme.S(40));
-            btnSave.Location = new Point(pad + inner - btnSave.Width, y);
             btnSave.Click += (s, e) => Save();
-            ModernButton btnCancel = new ModernButton { Style = ModernButton.Kind.Outline, Text = Lang.T("common.cancel"), Font = Theme.UiFont(10.5F), DialogResult = DialogResult.Cancel };
+            btnCancel = new ModernButton { Style = ModernButton.Kind.Outline, Text = Lang.T("common.cancel"), Font = Theme.UiFont(10.5F), DialogResult = DialogResult.Cancel };
             btnCancel.Size = new Size(btnCancel.IdealWidth(), Theme.S(40));
-            btnCancel.Location = new Point(btnSave.Left - Theme.S(10) - btnCancel.Width, y);
             Controls.Add(btnSave);
             Controls.Add(btnCancel);
             CancelButton = btnCancel;
 
-            ClientSize = new Size(width, btnSave.Bottom + pad);
             RefreshAll();
+        }
+
+        // Mise en page en paysage : [ Couleur | Forme ] puis [ Aperçu ] sur toute la largeur
+        private void LayoutWindow()
+        {
+            int pad = Theme.S(28);
+            int width = Theme.S(1000);
+            int inner = width - 2 * pad;
+            int gap = Theme.S(16);
+            int colorW = Theme.S(560);
+            int shapeW = inner - colorW - gap;
+            int top = pad + Theme.S(64);
+
+            // Carte couleur
+            btnAddFavorite.Location = new Point(colorW - Theme.S(18) - btnAddFavorite.Width, Theme.S(10));
+            favoritesPanel.MaximumSize = new Size(colorW - Theme.S(32), 0);
+            favoritesPanel.PerformLayout();
+            int colorH = favoritesPanel.Bottom + Theme.S(16);
+
+            // Carte forme : les pastilles passent à la ligne si besoin
+            int cx = Theme.S(16), cy = Theme.S(50);
+            foreach (ChipButton chip in shapeChips)
+            {
+                if (cx + chip.Width > shapeW - Theme.S(16)) { cx = Theme.S(16); cy += chip.Height + Theme.S(8); }
+                chip.Location = new Point(cx, cy);
+                cx += chip.Width + Theme.S(8);
+            }
+            int shapeH = cy + Theme.S(36) + Theme.S(18);
+
+            int rowH = Math.Max(colorH, shapeH);
+            colorCard.Bounds = new Rectangle(pad, top, colorW, rowH);
+            shapeCard.Bounds = new Rectangle(pad + colorW + gap, top, shapeW, rowH);
+
+            // Carte aperçu
+            int py = top + rowH + gap;
+            btnImportLogo.Location = new Point(inner - Theme.S(18) - btnImportLogo.Width, Theme.S(52));
+            btnDefaultLogo.Location = new Point(btnImportLogo.Left - Theme.S(8) - btnDefaultLogo.Width, Theme.S(52));
+            int x = Theme.S(18);
+            foreach (PictureBox pb in previews)
+            {
+                pb.Location = new Point(x, Theme.S(120));
+                x += Theme.S(58);
+            }
+            previewCard.Bounds = new Rectangle(pad, py, inner, Theme.S(120) + Theme.S(48) + Theme.S(18));
+
+            int by = previewCard.Bottom + Theme.S(20);
+            btnSave.Location = new Point(pad + inner - btnSave.Width, by);
+            btnCancel.Location = new Point(btnSave.Left - Theme.S(10) - btnCancel.Width, by);
+            ClientSize = new Size(width, btnSave.Bottom + pad);
+
+            colorCard.Invalidate();
+            shapeCard.Invalidate();
         }
 
         // Met à jour l'affichage selon les choix en cours
@@ -187,7 +229,7 @@ namespace client.Forms
                 {
                     Swatch = ColorTranslator.FromHtml(fav),
                     Size = new Size(Theme.S(34), Theme.S(34)),
-                    Margin = new Padding(0, 0, Theme.S(6), 0),
+                    Margin = new Padding(0, 0, Theme.S(6), Theme.S(6)),
                     ParentColor = Theme.Card,
                     Selected = string.Equals(fav, color, StringComparison.OrdinalIgnoreCase),
                     AccessibleName = fav
@@ -220,7 +262,9 @@ namespace client.Forms
             btnDefaultLogo.Visible = !string.IsNullOrEmpty(logoPath);
 
             foreach (PictureBox pb in previews)
-                pb.Image = IconLibrary.RenderGroupIcon((string)pb.Tag, current, shape, Theme.S(44));
+                pb.Image = IconLibrary.RenderGroupIcon((string)pb.Tag, current, shape, Theme.S(48));
+
+            LayoutWindow();
         }
 
         private void PickCustomColor()

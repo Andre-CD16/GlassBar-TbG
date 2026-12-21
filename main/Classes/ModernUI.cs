@@ -143,6 +143,15 @@ namespace client.Classes
         [DllImport("dwmapi.dll")]
         private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
+        // Barres de défilement assorties au thème (sombres en thème sombre)
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+        private static extern int SetWindowTheme(IntPtr hwnd, string appName, string idList);
+
+        public static void ApplyScrollbars(Control control)
+        {
+            try { SetWindowTheme(control.Handle, Light ? "Explorer" : "DarkMode_Explorer", null); } catch { }
+        }
+
         // dark = true : barre sombre. captionColor : couleur exacte de la barre (Windows 11)
         public static void ApplyTitleBar(IntPtr hwnd, bool dark, Color captionColor, Color textColor)
         {
