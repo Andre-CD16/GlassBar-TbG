@@ -79,6 +79,7 @@ namespace client.User_controls
             btnEdit.Click += cmdDelete_Click;
             foreach (ModernButton b in new[] { btnOpenFolder, btnEdit })
             {
+                b.ParentColor = Theme.Card; // les coins arrondis prennent la couleur de la carte
                 b.Size = new Size(b.IdealWidth(), Theme.S(34));
                 this.Controls.Add(b);
             }

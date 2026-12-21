@@ -207,6 +207,8 @@ namespace client.Classes
 
         public Kind Style { get; set; } = Kind.Subtle;
         public bool ShowPlus { get; set; } = false;
+        // Couleur réelle derrière le bouton (pour peindre ses coins arrondis), si elle diffère de celle du parent
+        public Color ParentColor { get; set; } = Color.Empty;
         private bool hover;
 
         public ModernButton()
@@ -235,7 +237,7 @@ namespace client.Classes
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Parent != null ? GetParentColor() : Theme.Bg);
+            g.Clear(GetParentColor());
 
             Color fill, border, text;
             switch (Style)
@@ -294,6 +296,7 @@ namespace client.Classes
 
         private Color GetParentColor()
         {
+            if (!ParentColor.IsEmpty) return ParentColor;
             RoundedPanel rp = Parent as RoundedPanel;
             if (rp != null) return rp.FillColor;
             return Parent != null ? Parent.BackColor : Theme.Bg;
