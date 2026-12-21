@@ -57,6 +57,14 @@ namespace backgroundClient
 
         private Jumplist jumpList;
 
+        // Fermeture automatique : la fenêtre se ferme si la souris reste en dehors pendant X secondes
+        private System.Windows.Forms.Timer autoCloseTimer;
+        private int autoCloseDelay;        // en millisecondes (0 = désactivée)
+        private int lastActivity;          // dernier moment où la souris était dessus ou une touche utilisée
+        private double baseOpacity = 1;    // opacité normale de la fenêtre (pour le fondu)
+        private bool fading;
+        private const int FadeDuration = 1000; // fondu pendant la dernière seconde
+
         public int ucShortcutSize;
         public int ucShortcutIconSize;
         public int ucShortcutIconLocation;
@@ -181,6 +189,7 @@ namespace backgroundClient
             }
 
             LoadCategory();
+            StartAutoClose();
 
             /*
             if (argumentList.Length >= 2)
@@ -517,6 +526,72 @@ namespace backgroundClient
         }
 
 
+        // ---------- Fermeture automatique ----------
+
+        private void StartAutoClose()
+        {
+            int seconds = 5;
+            try { seconds = Settings.settingInfo.autoCloseSeconds; } catch { }
+            if (seconds <= 0) return;
+
+            autoCloseDelay = seconds * 1000;
+            baseOpacity = Opacity;
+            lastActivity = Environment.TickCount;
+
+            // Timer de Windows Forms : il s'exécute dans le fil de l'interface, on peut donc toucher à la fenêtre
+            autoCloseTimer = new System.Windows.Forms.Timer { Interval = 50 };
+            autoCloseTimer.Tick += AutoCloseTick;
+            autoCloseTimer.Start();
+        }
+
+        // Appelé 20 fois par seconde : on regarde si le curseur est dans le rectangle de la fenêtre.
+        // (MouseLeave ne suffit pas : il se déclenche aussi en passant du fond à une icône)
+        private void AutoCloseTick(object sender, EventArgs e)
+        {
+            if (IsDisposed || !Visible) return;
+
+            if (Bounds.Contains(Cursor.Position))
+                NoteActivity();
+
+            int elapsed = unchecked(Environment.TickCount - lastActivity);
+            int remaining = autoCloseDelay - elapsed;
+
+            if (remaining <= 0)
+            {
+                autoCloseTimer.Stop();
+                Close();
+                return;
+            }
+
+            // Fondu pendant la dernière seconde pour prévenir (pas en mode Thème Windows : le flou ne supporte pas l'opacité)
+            if (remaining < FadeDuration && !modeTheme)
+            {
+                fading = true;
+                Opacity = Math.Max(0.05, baseOpacity * remaining / FadeDuration);
+            }
+        }
+
+        // La souris est revenue ou une touche a été utilisée : on repart à zéro
+        private void NoteActivity()
+        {
+            lastActivity = Environment.TickCount;
+            if (fading)
+            {
+                fading = false;
+                Opacity = baseOpacity;
+            }
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            if (autoCloseTimer != null)
+            {
+                autoCloseTimer.Stop();
+                autoCloseTimer.Dispose();
+            }
+            base.OnFormClosed(e);
+        }
+
         // Closes application upon deactivation
         private void frmMain_Deactivate(object sender, EventArgs e)
         {
@@ -531,6 +606,7 @@ namespace backgroundClient
         // Keyboard shortcut handlers
         private void frmMain_KeyDown(object sender, KeyEventArgs e)
         {
+            NoteActivity();
 
             try
             {

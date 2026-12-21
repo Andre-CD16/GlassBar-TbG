@@ -15,11 +15,13 @@ namespace client.Forms
         // Couleurs proposées
         private static readonly string[] Palette = { "#8B7CFF", "#4F8DF7", "#2EC4D6", "#3FB27F", "#F08A3C", "#E05C9A" };
         private static readonly string[] Shapes = { "folder", "square", "circle", "none" };
+        private static readonly int[] AutoCloseChoices = { 0, 3, 5, 10 };
 
         // Choix en cours (enregistrés seulement avec le bouton "Enregistrer")
         private string color;
         private string shape;
         private string logoPath;
+        private int autoClose;
         private readonly List<string> favorites;
 
         private readonly List<ColorSwatch> paletteSwatches = new List<ColorSwatch>();
@@ -27,6 +29,8 @@ namespace client.Forms
         private FlowLayoutPanel favoritesPanel;
         private ModernButton btnAddFavorite;
         private readonly List<ChipButton> shapeChips = new List<ChipButton>();
+        private readonly List<ChipButton> autoCloseChips = new List<ChipButton>();
+        private Label lblAutoClose, lblAutoCloseHint;
         private PictureBox logoPreview;
         private ModernButton btnDefaultLogo;
         private readonly List<PictureBox> previews = new List<PictureBox>();
@@ -40,6 +44,7 @@ namespace client.Forms
             shape = Settings.settingInfo.iconShape ?? "folder";
             logoPath = Settings.settingInfo.customLogoPath ?? "";
             favorites = new List<string>(Settings.settingInfo.favoriteColors ?? new List<string>());
+            autoClose = Settings.settingInfo.autoCloseSeconds;
 
             Text = Lang.T("appearance.title");
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -112,6 +117,22 @@ namespace client.Forms
                 shapeCard.Controls.Add(chip);
                 shapeChips.Add(chip);
             }
+
+            // Fermeture automatique d'un groupe ouvert sans le vouloir
+            lblAutoClose = NewLabel(Lang.T("appearance.autoClose"), Theme.UiFontSemibold(10.5F), Theme.Text, Theme.Card, Point.Empty);
+            lblAutoCloseHint = NewLabel(Lang.T("appearance.autoCloseHint"), Theme.UiFont(9F), Theme.Sub, Theme.Card, Point.Empty);
+            shapeCard.Controls.Add(lblAutoClose);
+            shapeCard.Controls.Add(lblAutoCloseHint);
+            foreach (int sec in AutoCloseChoices)
+            {
+                string text = sec == 0 ? Lang.T("appearance.autoClose.off") : Lang.T("appearance.autoClose.seconds", sec);
+                ChipButton chip = new ChipButton { Text = text, Font = Theme.UiFont(9.75F), ParentColor = Theme.Card, Tag = sec };
+                chip.Size = new Size(chip.IdealWidth(), Theme.S(36));
+                int chosen = sec;
+                chip.Click += (s, e) => { autoClose = chosen; RefreshAll(); };
+                shapeCard.Controls.Add(chip);
+                autoCloseChips.Add(chip);
+            }
             Controls.Add(shapeCard);
 
             // ---------- Aperçu + logo ----------
@@ -175,6 +196,18 @@ namespace client.Forms
             // Carte forme : les pastilles passent à la ligne si besoin
             int cx = Theme.S(16), cy = Theme.S(50);
             foreach (ChipButton chip in shapeChips)
+            {
+                if (cx + chip.Width > shapeW - Theme.S(16)) { cx = Theme.S(16); cy += chip.Height + Theme.S(8); }
+                chip.Location = new Point(cx, cy);
+                cx += chip.Width + Theme.S(8);
+            }
+            // Section fermeture automatique, sous les formes
+            int ay = cy + Theme.S(36) + Theme.S(20);
+            lblAutoClose.Location = new Point(Theme.S(18), ay);
+            lblAutoCloseHint.MaximumSize = new Size(shapeW - Theme.S(36), 0);
+            lblAutoCloseHint.Location = new Point(Theme.S(18), ay + Theme.S(24));
+            cx = Theme.S(16); cy = lblAutoCloseHint.Bottom + Theme.S(10);
+            foreach (ChipButton chip in autoCloseChips)
             {
                 if (cx + chip.Width > shapeW - Theme.S(16)) { cx = Theme.S(16); cy += chip.Height + Theme.S(8); }
                 chip.Location = new Point(cx, cy);
@@ -250,6 +283,7 @@ namespace client.Forms
             }
 
             foreach (ChipButton chip in shapeChips) chip.Selected = (string)chip.Tag == shape;
+            foreach (ChipButton chip in autoCloseChips) chip.Selected = (int)chip.Tag == autoClose;
 
             // Logo : image importée, sinon logo dessiné dans la couleur choisie
             Image logo = null;
@@ -311,6 +345,7 @@ namespace client.Forms
             Settings.settingInfo.iconShape = shape;
             Settings.settingInfo.favoriteColors = new List<string>(favorites);
             Settings.settingInfo.customLogoPath = logoPath;
+            Settings.settingInfo.autoCloseSeconds = autoClose;
             Settings.writeXML();
             DialogResult = DialogResult.OK;
             Close();

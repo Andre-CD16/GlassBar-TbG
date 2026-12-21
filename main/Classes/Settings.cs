@@ -93,5 +93,9 @@ namespace client.Classes
         // Logo importé par l'utilisateur ("" = logo par défaut)
         [XmlElement]
         public string customLogoPath { get; set; } = "";
+
+        // Fermeture automatique d'un groupe ouvert si la souris n'est pas dessus (0 = désactivée)
+        [XmlElement]
+        public int autoCloseSeconds { get; set; } = 5;
     }
 }
