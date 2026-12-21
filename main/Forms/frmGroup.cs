@@ -883,11 +883,12 @@ namespace client.Forms
         // Custom colors
         private void radioCustom_Click(object sender, MouseEventArgs e)
         {
-            if (colorDialog.ShowDialog() == DialogResult.OK)
+            Color picked;
+            if (frmColorPicker.Pick(this, pnlCustomColor.BackColor, out picked))
             {
-                Category.ColorString = ColorTranslator.ToHtml(colorDialog.Color);
+                Category.ColorString = ColorTranslator.ToHtml(picked);
                 //pnlCustomColor.Visible = true;
-                pnlCustomColor.BackColor = colorDialog.Color;
+                pnlCustomColor.BackColor = picked;
 
                 pnlCustomColor1.BackColor = Category.calculateHoverColor();
                 Category.HoverColor = ColorTranslator.ToHtml(pnlCustomColor1.BackColor);
@@ -896,10 +897,11 @@ namespace client.Forms
 
         private void pnlCustomColor1_Click(object sender, EventArgs e)
         {
-            if (colorDialog.ShowDialog() == DialogResult.OK)
+            Color picked;
+            if (frmColorPicker.Pick(this, pnlCustomColor1.BackColor, out picked))
             {
-                Category.HoverColor = ColorTranslator.ToHtml(colorDialog.Color);
-                pnlCustomColor1.BackColor = colorDialog.Color;
+                Category.HoverColor = ColorTranslator.ToHtml(picked);
+                pnlCustomColor1.BackColor = picked;
             }
         }
 

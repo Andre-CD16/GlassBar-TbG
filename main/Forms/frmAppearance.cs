@@ -303,13 +303,11 @@ namespace client.Forms
 
         private void PickCustomColor()
         {
-            using (ColorDialog dialog = new ColorDialog { FullOpen = true, Color = ColorTranslator.FromHtml(color) })
+            Color picked;
+            if (frmColorPicker.Pick(this, ColorTranslator.FromHtml(color), out picked))
             {
-                if (dialog.ShowDialog(this) == DialogResult.OK)
-                {
-                    color = "#" + dialog.Color.R.ToString("X2") + dialog.Color.G.ToString("X2") + dialog.Color.B.ToString("X2");
-                    RefreshAll();
-                }
+                color = "#" + picked.R.ToString("X2") + picked.G.ToString("X2") + picked.B.ToString("X2");
+                RefreshAll();
             }
         }
 
