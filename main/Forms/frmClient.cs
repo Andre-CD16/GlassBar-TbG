@@ -62,7 +62,7 @@ namespace client.Forms
                 foreach (string lnkPath in files)
                 {
                     WindowsLnkFile lk = WindowsLnkFile.FromFile(lnkPath);
-                    if (lk.RelPath == null || string.IsNullOrEmpty(lk.RelPath.Str) || lk.RelPath.Str != "..\\Taskbar Groups Background.exe")
+                    if (lk.RelPath == null || string.IsNullOrEmpty(lk.RelPath.Str) || lk.RelPath.Str != "..\\" + AppInfo.BackgroundName + ".exe")
                     {
                         changeAllShortcuts();
                         break;
@@ -79,6 +79,24 @@ namespace client.Forms
             if (Paths.justWritten)
             {
                 changeAllShortcuts();
+            }
+
+            // Groupes importés depuis Taskbar Groups : on recrée leurs raccourcis et on explique comment les réépingler
+            if (Migration.GroupsImported)
+            {
+                foreach (Category importedCategory in categoryList)
+                {
+                    try { importedCategory.RecreateShortcut(); } catch { }
+                }
+
+                MessageBox.Show(
+                    "Vos groupes Taskbar Groups ont été importés dans " + AppInfo.Name + ".\r\n\r\n" +
+                    "Dernière étape : désépinglez les anciens groupes de la barre des tâches, " +
+                    "puis épinglez les nouveaux (clic droit sur chaque raccourci > Épingler à la barre des tâches).\r\n\r\n" +
+                    "Le dossier des raccourcis va s'ouvrir.",
+                    AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                try { Process.Start("explorer.exe", "\"" + Paths.ShortcutsPath + "\""); } catch { }
             }
             //pnlExistingGroups.AutoScroll = true;
             //pnlExistingGroups.AutoSize = true;
@@ -278,7 +296,7 @@ namespace client.Forms
         private void portibleModeToggle(int mode)
         {
             String[,] folderArray = new string[,] { { Path.Combine(Paths.exeFolder, "config"), Paths.defaultConfigPath }, { Path.Combine(Paths.exeFolder, "Shortcuts"), Paths.defaultShortcutsPath }};
-            String[,] fileArray = new string[,] { { Path.Combine(Paths.exeFolder, "Taskbar Groups Background.exe"), Paths.defaultBackgroundPath }, { Path.Combine(Paths.exeFolder, "Settings.xml"), Settings.defaultSettingsPath } };
+            String[,] fileArray = new string[,] { { Path.Combine(Paths.exeFolder, AppInfo.BackgroundName + ".exe"), Paths.defaultBackgroundPath }, { Path.Combine(Paths.exeFolder, "Settings.xml"), Settings.defaultSettingsPath } };
 
             int int1;
             int int2;

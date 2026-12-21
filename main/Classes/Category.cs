@@ -78,6 +78,27 @@ namespace client.Classes
             return path;
         }
 
+        // Recrée le raccourci du groupe dans le dossier Shortcuts (utilisé après l'import depuis Taskbar Groups)
+        public void RecreateShortcut()
+        {
+            string groupPath = Path.Combine(Paths.ConfigPath, this.Name);
+            string tempLnk = Path.Combine(groupPath, this.Name + ".lnk");
+            string finalLnk = Path.Combine(Paths.ShortcutsPath, Regex.Replace(this.Name, @"(_)+", " ") + ".lnk");
+
+            ShellLink.InstallShortcut(
+                Paths.BackgroundApplication,
+                AppInfo.AppId + ".menu." + this.Name,
+                groupPath + " shortcut",
+                groupPath,
+                Path.Combine(groupPath, "GroupIcon.ico"),
+                tempLnk,
+                this.Name
+            );
+
+            if (System.IO.File.Exists(finalLnk)) System.IO.File.Delete(finalLnk);
+            System.IO.File.Move(tempLnk, finalLnk);
+        }
+
         public Category() // needed for XML serialization
         {
 
@@ -125,7 +146,7 @@ namespace client.Classes
                 // Tricks Windows to think they are from different applications even though they are from the same .exe
                 ShellLink.InstallShortcut(
                     Paths.BackgroundApplication,
-                    "tjackenpacken.taskbarGroup.menu." + this.Name,
+                    AppInfo.AppId + ".menu." + this.Name,
                     path + " shortcut",
                     path,
                     Path.Combine(path, "GroupIcon.ico"),
@@ -374,7 +395,7 @@ namespace client.Classes
 
         public static void closeBackgroundApp(string path = "")
         {
-            Process[] pname = Process.GetProcessesByName(Path.GetFileNameWithoutExtension("Taskbar Groups Background"));
+            Process[] pname = Process.GetProcessesByName(AppInfo.BackgroundName);
             if (pname.Length != 0)
             {
                 Process bkg = pname[0];

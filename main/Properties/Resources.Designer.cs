@@ -283,9 +283,9 @@ namespace client.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Byte[].
         /// </summary>
-        internal static byte[] Taskbar_Groups_Background {
+        internal static byte[] GlassBar_Background {
             get {
-                object obj = ResourceManager.GetObject("Taskbar_Groups_Background", resourceCulture);
+                object obj = ResourceManager.GetObject("GlassBar_Background", resourceCulture);
                 return ((byte[])(obj));
             }
         }

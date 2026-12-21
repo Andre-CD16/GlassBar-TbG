@@ -11,7 +11,7 @@ namespace client.Classes
 {
     static class Settings
     {
-        private static string appDataRelative = System.IO.Path.Combine("Jack Schierbeck", "taskbar-groups");
+        private static string appDataRelative = AppInfo.Name;
         public static string settingsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), appDataRelative, "Settings.xml");
         public static string defaultSettingsPath;
         public static Setting settingInfo;

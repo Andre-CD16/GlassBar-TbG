@@ -40,7 +40,7 @@ namespace client.Classes
         {
             get
             {
-                return System.IO.Path.Combine("Jack Schierbeck", "taskbar-groups");
+                return AppInfo.Name;
             }
         }
 
@@ -108,7 +108,7 @@ namespace client.Classes
             Directory.CreateDirectory(Path.Combine(System.Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppDataRelativePath));
 
             string filePath;
-            defaultBackgroundPath = Path.Combine(System.Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppDataRelativePath, "Taskbar Groups Background.exe");
+            defaultBackgroundPath = Path.Combine(System.Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppDataRelativePath, AppInfo.BackgroundName + ".exe");
 
             if (!Settings.settingInfo.portableMode)
             {
@@ -116,12 +116,12 @@ namespace client.Classes
             }
             else
             {
-                filePath = Path.Combine(exeFolder, "Taskbar Groups Background.exe");
+                filePath = Path.Combine(exeFolder, AppInfo.BackgroundName + ".exe");
             }
 
             if (!System.IO.File.Exists(filePath))
             {
-                System.IO.File.WriteAllBytes(filePath, Resources.Taskbar_Groups_Background);
+                System.IO.File.WriteAllBytes(filePath, Resources.GlassBar_Background);
 
                 justWritten = true;
             } else
@@ -130,7 +130,7 @@ namespace client.Classes
                 byte[] localHash;
                 using (var md5 = MD5.Create())
                 {
-                    using (MemoryStream memStream = new MemoryStream(Resources.Taskbar_Groups_Background))
+                    using (MemoryStream memStream = new MemoryStream(Resources.GlassBar_Background))
                     {
                         using (var stream = System.IO.File.OpenRead(filePath))
                         {
@@ -146,7 +146,7 @@ namespace client.Classes
                 if (fileHash.SequenceEqual(localHash) == false)
                 {
                     Category.closeBackgroundApp(filePath);
-                    System.IO.File.WriteAllBytes(filePath, Resources.Taskbar_Groups_Background);
+                    System.IO.File.WriteAllBytes(filePath, Resources.GlassBar_Background);
 
                     justWritten = true;
                 }
@@ -157,7 +157,7 @@ namespace client.Classes
 
         private static string setupMainClientShortcut()
         {
-            string filePath = System.IO.Path.Combine(System.Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppDataRelativePath, "Taskbar Group Editor.lnk");
+            string filePath = System.IO.Path.Combine(System.Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppDataRelativePath, AppInfo.Name + " Editor.lnk");
             // Regenerate .lnk every time (doing the entire process to check it is just more tedious and most likely more computationally expensive.
             string shortcutLocation = System.IO.Path.Combine(filePath);
             WshShell shell = new WshShell();

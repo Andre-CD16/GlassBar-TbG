@@ -79,6 +79,9 @@ namespace client
             //int cursorX = Cursor.Position.X;
             //int cursorY = Cursor.Position.Y;
 
+            // Premier lancement : import automatique des groupes créés avec Taskbar Groups (version d'origine)
+            Migration.ImportFromTaskbarGroups();
+
             // Creates folder for JIT compilation.
             try
             {System.Runtime.ProfileOptimization.SetProfileRoot(Paths.OptimizationProfilePath);} catch (Exception ex){}
@@ -113,44 +116,8 @@ namespace client
                 Process.GetCurrentProcess().Close();
             }
 
-            /*
-            if (arguments.Length > 1) // Checks for additional arguments; opens either main application or taskbar drawer application
-            {
-                if (Directory.Exists(Path.Combine(Paths.ConfigPath, arguments[1])))
-                {
-                    // Sets the AppUserModelID to tjackenpacken.taskbarGroup.menu.groupName
-                    // Distinguishes each shortcut process from one another to prevent them from stacking with the main application
-                    SetCurrentProcessExplicitAppUserModelID("tjackenpacken.taskbarGroup.menu." + arguments[1]);
 
-                    System.Threading.Mutex mutexThread = new Mutex(true, "tjackenpacken.taskbarGroup.menu." + arguments[1]);
-
-                    try
-                    {
-                        if (!mutexThread.WaitOne(TimeSpan.Zero, false))
-                        {
-                            Application.Exit();
-                        }
-                    }
-                    catch { }
-                    //Application.Run(new frmMain(arguments[1], cursorX, cursorY, arguments.ToList(), mutexThread));
-                } else if (arguments[1] == "editingGroupMode")
-                {
-                    // See comment above
-                    SetCurrentProcessExplicitAppUserModelID("tjackenpacken.taskbarGroup.main");
-                    Application.Run(new frmClient(arguments.ToList()));
-                } else
-                {
-                    Application.Exit();
-                }
-            } else
-            {
-                // See comment above
-                SetCurrentProcessExplicitAppUserModelID("tjackenpacken.taskbarGroup.main");
-                Application.Run(new frmClient(arguments.ToList()));
-            }
-            */
-
-            SetCurrentProcessExplicitAppUserModelID("tjackenpacken.taskbarGroup.main");
+            SetCurrentProcessExplicitAppUserModelID(AppInfo.AppId + ".main");
             Application.Run(new frmClient(arguments.ToList()));
         }
     }

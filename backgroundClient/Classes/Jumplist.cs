@@ -24,7 +24,7 @@ namespace backgroundClient.Classes
 
             string categoryPath = Path.Combine(Paths.ConfigPath, Name);
 
-            JumpListCustomCategory userTaskbarCategory = new JumpListCustomCategory("Taskbar Groups");
+            JumpListCustomCategory userTaskbarCategory = new JumpListCustomCategory(AppInfo.Name);
 
             JumpListLink openEdit = new JumpListLink(Paths.exeString, "Edit Group");
             openEdit.Arguments = "editingGroupMode " + Name;

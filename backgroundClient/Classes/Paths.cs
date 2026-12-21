@@ -32,7 +32,7 @@ namespace backgroundClient.Classes
         {
             get
             {
-                return System.IO.Path.Combine("Jack Schierbeck", "taskbar-groups");
+                return AppInfo.Name;
             }
         }
 
@@ -76,7 +76,7 @@ namespace backgroundClient.Classes
         {
             get
             {
-                string filePath = System.IO.Path.Combine(System.Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppDataRelativePath, "Taskbar Group Editor.lnk");
+                string filePath = System.IO.Path.Combine(System.Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppDataRelativePath, AppInfo.Name + " Editor.lnk");
                 return filePath;
             } 
         }

@@ -47,7 +47,7 @@ namespace backgroundClient
                             argument += secondInstanceArgumens[i].Trim();
                         }
                     }
-                    SetCurrentProcessExplicitAppUserModelID("tjackenpacken.taskbarGroup.menu." + secondInstanceArgumens[1]);
+                    SetCurrentProcessExplicitAppUserModelID(AppInfo.AppId + ".menu." + secondInstanceArgumens[1]);
 
                     bkgProcess.showFormCat(group, argument);
                 }

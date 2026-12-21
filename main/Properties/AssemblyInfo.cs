@@ -6,12 +6,12 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("Taskbar Groups")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyTitle("GlassBar-TbG")]
+[assembly: AssemblyDescription("GlassBar-TbG - basé sur Taskbar Groups (licence MIT)")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Jack Schierbeck")]
-[assembly: AssemblyProduct("Taskbar Groups")]
-[assembly: AssemblyCopyright("Copyright ©  2023")]
+[assembly: AssemblyCompany("")]
+[assembly: AssemblyProduct("GlassBar-TbG")]
+[assembly: AssemblyCopyright("Copyright © 2026 GlassBar-TbG")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 

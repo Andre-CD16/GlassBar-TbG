@@ -7,7 +7,7 @@
     <ProjectGuid>{B6E63AE7-4433-44EC-BCDE-031CD779E8CC}</ProjectGuid>
     <OutputType>WinExe</OutputType>
     <RootNamespace>client</RootNamespace>
-    <AssemblyName>Taskbar Groups</AssemblyName>
+    <AssemblyName>GlassBar-TbG</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
@@ -105,6 +105,8 @@
     <Compile Include="Classes\handleFolder.cs" />
     <Compile Include="Classes\handleWindowsApp.cs" />
     <Compile Include="Classes\HighResIcon.cs" />
+    <Compile Include="Classes\AppInfo.cs" />
+    <Compile Include="Classes\Migration.cs" />
     <Compile Include="Classes\IconFactory.cs" />
     <Compile Include="Classes\ImageFunctions.cs" />
     <Compile Include="Classes\Paths.cs" />
@@ -208,7 +210,7 @@
     <Content Include="Resources\RightArrow.png" />
     <Content Include="Resources\RightArrowGrey.png" />
     <EmbeddedResource Include="lib\Kaitai.Struct.Runtime.dll" />
-    <None Include="Resources\Taskbar Groups Background.exe" />
+    <None Include="Resources\GlassBar-TbG Background.exe" />
     <None Include="Resources\toggleOn.png" />
     <None Include="Resources\toggleOff.png" />
     <EmbeddedResource Include="lib\ChinhDo.Transactions.FileManager.dll" />
