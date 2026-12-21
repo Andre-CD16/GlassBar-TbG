@@ -1,0 +1,96 @@
+# GlassBar-TbG - Português
+@name = Português
+
+# --- Geral ---
+app.noAccessDir = Este programa não tem acesso a esta pasta!
+settings.locked = O Settings.xml pode estar aberto em outro programa.\n\nErro: {0}
+settings.lockedTitle = Erro
+
+# --- Janela principal ---
+client.subtitle = Agrupe seus programas favoritos e fixe-os na barra de tarefas
+client.addGroup = Adicionar um grupo
+client.helpStart = Clique em "Adicionar um grupo" para começar
+client.helpClickGroup = Clique em um grupo para fixá-lo na barra de tarefas
+client.pinTitle = Fixar um grupo
+client.pinStep1 = Clique em "Abrir pasta" em um grupo
+client.pinStep2 = Clique com o botão direito no atalho com o nome do grupo
+client.pinStep3 = "Fixar na barra de tarefas"
+client.pinStep4 = 4. Aproveite seu novo grupo!
+client.portableTitle = Versão portátil?
+client.portableMode = Modo portátil
+client.portableNote = Observação: esta opção move todas as suas pastas (configuração + atalhos) para junto do programa. O programa em segundo plano é copiado para cá e um novo arquivo de configurações é criado. Todos os atalhos apontarão para esta pasta.
+client.issues = Encontrou um bug?
+client.reportGithub = Informe no GitHub
+client.currentVersion = Versão atual:
+client.latestVersion = Última versão:
+client.language = Idioma:
+client.confirmTitle = Confirmação
+client.portableOffConfirm = NOTA: ao clicar em OK, as pastas config e Shortcuts, assim como o programa em segundo plano, voltarão para a pasta AppData.\n\nATENÇÃO: não feche o aplicativo até aparecer a mensagem de conclusão.
+client.portableOnConfirm = NOTA: ao clicar em OK, as pastas config e Shortcuts, assim como o programa em segundo plano, serão movidos para a pasta atual (junto do programa).\n\nATENÇÃO: não feche o aplicativo até aparecer a mensagem de conclusão.
+client.moveDone = Arquivos movidos com sucesso!
+client.noAccess = O aplicativo não tem acesso a esta pasta!\n\nErro: {0}
+migration.done = Seus grupos do Taskbar Groups foram importados para o {0}.\n\nÚltimo passo: desafixe os grupos antigos da barra de tarefas e fixe os novos (clique com o botão direito em cada atalho > Fixar na barra de tarefas).\n\nA pasta de atalhos será aberta agora.
+
+# --- Lista de grupos ---
+panel.editGroup = Editar
+panel.programMissing = Programa não encontrado
+
+# --- Editor de grupo ---
+group.titleNew = Novo grupo
+group.titleEdit = Editar grupo
+group.width = Largura:
+group.save = Salvar
+group.exit = Fechar
+group.delete = Excluir
+group.changeIcon = Alterar o ícone do grupo
+group.changeIconDesc = Escolha o ícone exibido na barra de tarefas
+group.namePlaceholder = Dê um nome ao novo grupo...
+group.addShortcut = Adicionar um atalho
+group.tabGeneral = Geral
+group.tabColor = Cores
+group.allowOpenAll = Abrir todos os atalhos de uma vez (Ctrl + Enter)
+group.iconSeparation = Espaçamento:
+group.iconSize = Tamanho dos ícones:
+group.opacity = Opacidade:
+group.colorDark = Escuro
+group.colorLight = Claro
+group.colorSystem = Cor de destaque
+group.colorCustom = Personalizada
+group.colorTheme = Tema do Windows
+group.colorThemeInfo = Fundo desfocado\nclaro / escuro auto
+group.selectProgram = Escolher programa
+group.programPath = Caminho do programa:
+group.selectDirectory = Escolher pasta
+group.workingDir = Pasta de trabalho:
+group.arguments = Argumentos:
+group.yes = Sim
+group.confirmDelete = Tem certeza de que deseja excluir este grupo?
+group.errMaxShortcuts = Máximo de 50 atalhos por grupo
+group.errNoName = Digite um nome
+group.errNameExists = Já existe um grupo com este nome
+group.errSpecialChars = O nome não deve conter caracteres especiais
+group.errNoShortcut = Adicione pelo menos um atalho
+group.closeProgramsSave = Feche todos os programas deste grupo antes de salvar!
+group.closeProgramsDelete = Feche todos os programas deste grupo antes de excluí-lo!
+group.errMaxWidth = Largura máxima atingida
+group.errMinWidth = A largura não pode ser menor que 1
+shortcut.namePlaceholder = Nome do programa
+
+# --- Janela do grupo / barra de tarefas ---
+bkg.editorMoved = O editor foi movido desde o último uso. Abra-o novamente para que ele atualize sua localização.
+bkg.reopenEditor = Abra o editor do GlassBar-TbG uma vez para que ele registre sua localização.
+jump.editGroup = Editar grupo
+jump.openAll = Abrir todos os atalhos
+
+
+# --- New interface (0.3) ---
+client.tagline = Grupos da barra de tarefas
+client.myGroups = Meus grupos
+client.newGroup = Novo grupo
+client.portableDesc = Grupos guardados junto ao .exe
+client.version = Versão {0}
+client.reportBug = Relatar um bug
+client.empty = Nenhum grupo ainda. Clique em "Novo grupo" para criar o primeiro.
+panel.openFolder = Abrir pasta
+panel.shortcuts = {0} atalhos
+panel.shortcut1 = 1 atalho

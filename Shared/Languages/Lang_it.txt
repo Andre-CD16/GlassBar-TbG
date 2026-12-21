@@ -1,0 +1,96 @@
+# GlassBar-TbG - Italiano
+@name = Italiano
+
+# --- Generale ---
+app.noAccessDir = Questo programma non ha accesso a questa cartella!
+settings.locked = Settings.xml potrebbe essere aperto in un altro programma.\n\nErrore: {0}
+settings.lockedTitle = Errore
+
+# --- Finestra principale ---
+client.subtitle = Raggruppa i tuoi programmi preferiti e aggiungili alla barra delle applicazioni
+client.addGroup = Aggiungi un gruppo
+client.helpStart = Clicca su «Aggiungi un gruppo» per iniziare
+client.helpClickGroup = Clicca su un gruppo per aggiungerlo alla barra delle applicazioni
+client.pinTitle = Aggiungere un gruppo
+client.pinStep1 = Clicca su «Apri cartella» in un gruppo
+client.pinStep2 = Clic destro sul collegamento con il nome del gruppo
+client.pinStep3 = «Aggiungi alla barra delle applicazioni»
+client.pinStep4 = 4. Goditi il tuo nuovo gruppo!
+client.portableTitle = Versione portatile?
+client.portableMode = Modalità portatile
+client.portableNote = Nota: questa opzione sposta tutte le tue cartelle (configurazione + collegamenti) accanto al programma. Il programma in background viene copiato qui e viene creato un nuovo file di impostazioni. Tutti i collegamenti punteranno a questa cartella.
+client.issues = Trovato un bug?
+client.reportGithub = Segnalalo su GitHub
+client.currentVersion = Versione attuale:
+client.latestVersion = Ultima versione:
+client.language = Lingua:
+client.confirmTitle = Conferma
+client.portableOffConfirm = NOTA: premendo OK, le cartelle config e Shortcuts e il programma in background torneranno nella cartella AppData.\n\nATTENZIONE: non chiudere l'applicazione finché non appare il messaggio di completamento.
+client.portableOnConfirm = NOTA: premendo OK, le cartelle config e Shortcuts e il programma in background verranno spostati nella cartella attuale (accanto al programma).\n\nATTENZIONE: non chiudere l'applicazione finché non appare il messaggio di completamento.
+client.moveDone = File spostati correttamente!
+client.noAccess = L'applicazione non ha accesso a questa cartella!\n\nErrore: {0}
+migration.done = I tuoi gruppi di Taskbar Groups sono stati importati in {0}.\n\nUltimo passo: rimuovi i vecchi gruppi dalla barra delle applicazioni, poi aggiungi quelli nuovi (clic destro su ogni collegamento > Aggiungi alla barra delle applicazioni).\n\nOra si aprirà la cartella dei collegamenti.
+
+# --- Elenco dei gruppi ---
+panel.editGroup = Modifica
+panel.programMissing = Programma non trovato
+
+# --- Editor del gruppo ---
+group.titleNew = Nuovo gruppo
+group.titleEdit = Modifica gruppo
+group.width = Larghezza:
+group.save = Salva
+group.exit = Chiudi
+group.delete = Elimina
+group.changeIcon = Cambia l'icona del gruppo
+group.changeIconDesc = Scegli l'icona mostrata nella barra delle applicazioni
+group.namePlaceholder = Dai un nome al nuovo gruppo...
+group.addShortcut = Aggiungi un collegamento
+group.tabGeneral = Generale
+group.tabColor = Colori
+group.allowOpenAll = Apri tutti i collegamenti insieme (Ctrl + Invio)
+group.iconSeparation = Spaziatura:
+group.iconSize = Dimensione icone:
+group.opacity = Opacità:
+group.colorDark = Scuro
+group.colorLight = Chiaro
+group.colorSystem = Colore principale
+group.colorCustom = Personalizzato
+group.colorTheme = Tema di Windows
+group.colorThemeInfo = Sfondo sfocato\nchiaro / scuro auto
+group.selectProgram = Scegli programma
+group.programPath = Percorso del programma:
+group.selectDirectory = Scegli cartella
+group.workingDir = Cartella di lavoro:
+group.arguments = Argomenti:
+group.yes = Sì
+group.confirmDelete = Vuoi davvero eliminare questo gruppo?
+group.errMaxShortcuts = Massimo 50 collegamenti per gruppo
+group.errNoName = Inserisci un nome
+group.errNameExists = Esiste già un gruppo con questo nome
+group.errSpecialChars = Il nome non deve contenere caratteri speciali
+group.errNoShortcut = Aggiungi almeno un collegamento
+group.closeProgramsSave = Chiudi tutti i programmi di questo gruppo prima di salvare!
+group.closeProgramsDelete = Chiudi tutti i programmi di questo gruppo prima di eliminarlo!
+group.errMaxWidth = Larghezza massima raggiunta
+group.errMinWidth = La larghezza non può essere inferiore a 1
+shortcut.namePlaceholder = Nome del programma
+
+# --- Finestra del gruppo / barra delle applicazioni ---
+bkg.editorMoved = L'editor è stato spostato dall'ultimo utilizzo. Aprilo di nuovo per aggiornare la sua posizione.
+bkg.reopenEditor = Apri una volta l'editor di GlassBar-TbG per registrare la sua posizione.
+jump.editGroup = Modifica gruppo
+jump.openAll = Apri tutti i collegamenti
+
+
+# --- New interface (0.3) ---
+client.tagline = Gruppi della barra delle applicazioni
+client.myGroups = I miei gruppi
+client.newGroup = Nuovo gruppo
+client.portableDesc = Gruppi salvati accanto al file .exe
+client.version = Versione {0}
+client.reportBug = Segnala un bug
+client.empty = Nessun gruppo per ora. Clicca su «Nuovo gruppo» per creare il primo.
+panel.openFolder = Apri cartella
+panel.shortcuts = {0} collegamenti
+panel.shortcut1 = 1 collegamento

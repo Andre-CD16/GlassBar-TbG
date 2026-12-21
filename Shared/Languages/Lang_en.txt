@@ -1,0 +1,98 @@
+# GlassBar-TbG - English (reference language)
+# Format: key = text   |   "\n" = new line   |   {0} = value inserted by the program
+# To add a language: copy this file as Lang_xx.txt (xx = language code) and translate the texts after "=".
+@name = English
+
+# --- General ---
+app.noAccessDir = This program does not have access to this folder!
+settings.locked = Settings.xml may be open in another program.\n\nError: {0}
+settings.lockedTitle = Error
+
+# --- Main window ---
+client.subtitle = Group your favourite programs and pin them to the taskbar for easy access
+client.addGroup = Add taskbar group
+client.helpStart = Click on "Add taskbar group" to get started
+client.helpClickGroup = Click on a group to add a taskbar shortcut
+client.pinTitle = Pin a group
+client.pinStep1 = Click “Open folder” on a group
+client.pinStep2 = Right-click the shortcut named after the group
+client.pinStep3 = Click “Pin to taskbar”
+client.pinStep4 = 4. Enjoy your new taskbar group!
+client.portableTitle = Want portability?
+client.portableMode = Portable mode
+client.portableNote = Note: enabling this option moves all your folders (config + shortcuts) next to the program. The background program is copied here and a new settings file is created. All the shortcuts will point to this folder.
+client.issues = Found a bug?
+client.reportGithub = Report it on GitHub
+client.currentVersion = Current version:
+client.latestVersion = Latest version:
+client.language = Language:
+client.confirmTitle = Confirmation
+client.portableOffConfirm = NOTE: clicking OK will move the config and Shortcuts folders, and the background program, back to the AppData folder.\n\nWARNING: do not close this application until the completion message appears.
+client.portableOnConfirm = NOTE: clicking OK will move the config and Shortcuts folders, and the background program, to the current folder (next to the program).\n\nWARNING: do not close this application until the completion message appears.
+client.moveDone = Files moved successfully!
+client.noAccess = The application does not have access to this folder!\n\nError: {0}
+migration.done = Your Taskbar Groups groups have been imported into {0}.\n\nLast step: unpin the old groups from the taskbar, then pin the new ones (right-click on each shortcut > Pin to taskbar).\n\nThe shortcuts folder will now open.
+
+# --- Group list ---
+panel.editGroup = Edit
+panel.programMissing = Program not found
+
+# --- Group editor ---
+group.titleNew = New group
+group.titleEdit = Edit group
+group.width = Width:
+group.save = Save
+group.exit = Close
+group.delete = Delete
+group.changeIcon = Change group icon
+group.changeIconDesc = Select the icon shown in the taskbar
+group.namePlaceholder = Name the new group...
+group.addShortcut = Add new shortcut
+group.tabGeneral = General
+group.tabColor = Colors
+group.allowOpenAll = Allow opening all shortcuts (Ctrl + Enter)
+group.iconSeparation = Icon spacing:
+group.iconSize = Icon size:
+group.opacity = Opacity:
+group.colorDark = Dark
+group.colorLight = Light
+group.colorSystem = Accent color
+group.colorCustom = Custom
+group.colorTheme = Windows theme
+group.colorThemeInfo = Blurred background\nauto light / dark
+group.selectProgram = Select program
+group.programPath = Program path:
+group.selectDirectory = Select folder
+group.workingDir = Working folder:
+group.arguments = Arguments:
+group.yes = Yes
+group.confirmDelete = Are you sure you want to delete this group?
+group.errMaxShortcuts = Maximum 50 shortcuts per group
+group.errNoName = Please enter a name
+group.errNameExists = A group with this name already exists
+group.errSpecialChars = The name must not contain special characters
+group.errNoShortcut = Add at least one shortcut
+group.closeProgramsSave = Please close all the programs of this group before saving!
+group.closeProgramsDelete = Please close all the programs of this group before deleting it!
+group.errMaxWidth = Maximum width reached
+group.errMinWidth = Width can't be less than 1
+shortcut.namePlaceholder = Program name
+
+# --- Group window / taskbar ---
+bkg.editorMoved = The editor has moved since you last used it. Open it again so it can update its location.
+bkg.reopenEditor = Please open the GlassBar-TbG editor once so it can register its location.
+jump.editGroup = Edit group
+jump.openAll = Open all shortcuts
+
+
+# --- New interface (0.3) ---
+client.tagline = Taskbar groups
+client.myGroups = My groups
+client.newGroup = New group
+client.portableDesc = Groups stored next to the .exe
+client.version = Version {0}
+client.reportBug = Report a bug
+client.empty = No group yet. Click “New group” to create your first one.
+panel.openFolder = Open folder
+panel.shortcuts = {0} shortcuts
+panel.shortcut1 = 1 shortcut

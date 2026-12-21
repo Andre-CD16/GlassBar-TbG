@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GlassBar.Shared;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -138,12 +139,12 @@ namespace backgroundClient
                 }
                 else
                 {
-                    MessageBox.Show("The editor has moved since the last time you've used it. Reopen it for it to relink the shortcut needed to use this feature!");
+                    MessageBox.Show(Lang.T("bkg.editorMoved"));
                 }
             }
             else
             {
-                MessageBox.Show("Please reopen your Taskbar Groups editor to set the location of itself so you can use this feature!");
+                MessageBox.Show(Lang.T("bkg.reopenEditor"));
             }
         }
 

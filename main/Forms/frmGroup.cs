@@ -1,4 +1,5 @@
-﻿using client.Classes;
+﻿using GlassBar.Shared;
+using client.Classes;
 using client.User_controls;
 using IWshRuntimeLibrary;
 using System;
@@ -82,7 +83,7 @@ namespace client.Forms
             IsNew = false;
 
             // Setting control values from loaded group
-            this.Text = "Edit group";
+            this.Text = Lang.T("group.titleEdit");
             txtGroupName.Text = Regex.Replace(Category.Name, @"(_)+", " ");
             pnlAllowOpenAll.Checked = category.allowOpenAll;
             cmdAddGroupIcon.BackgroundImage = Category.LoadIconImage();
@@ -199,7 +200,7 @@ namespace client.Forms
 
             if (Category.ShortcutList.Count >= 50)
             {
-                lblErrorShortcut.Text = "Max 50 shortcuts in one group";
+                lblErrorShortcut.Text = Lang.T("group.errMaxShortcuts");
                 lblErrorShortcut.BringToFront();
                 lblErrorShortcut.Visible = true;
             }
@@ -692,25 +693,25 @@ namespace client.Forms
 
             //List <Directory> directories = 
 
-            if (txtGroupName.Text == "Name the new group...") // Verify category name
+            if (txtGroupName.Text == Lang.T("group.namePlaceholder")) // Verify category name
             {
-                lblErrorTitle.Text = "Must select a name";
+                lblErrorTitle.Text = Lang.T("group.errNoName");
                 lblErrorTitle.Visible = true;
             }
             else if (IsNew && Directory.Exists(Path.Combine(Paths.ConfigPath, txtGroupName.Text)) ||
                      !IsNew && Category.Name != txtGroupName.Text && Directory.Exists(Path.Combine(Paths.ConfigPath, txtGroupName.Text)))
             {
-                lblErrorTitle.Text = "There is already a group with that name";
+                lblErrorTitle.Text = Lang.T("group.errNameExists");
                 lblErrorTitle.Visible = true;
             }
             else if (!new Regex("^[0-9a-zA-Z \b]+$").IsMatch(txtGroupName.Text))
             {
-                lblErrorTitle.Text = "Name must not have any special characters";
+                lblErrorTitle.Text = Lang.T("group.errSpecialChars");
                 lblErrorTitle.Visible = true;
             }
             else if (Category.ShortcutList.Count == 0) // Verify shortcuts
             {
-                lblErrorShortcut.Text = "Must select at least one shortcut";
+                lblErrorShortcut.Text = Lang.T("group.errNoShortcut");
                 lblErrorShortcut.Visible = true;
             }
             else
@@ -743,7 +744,7 @@ namespace client.Forms
                         }
                         catch (Exception ex)
                         {
-                            MessageBox.Show("Please close all programs used within the taskbar group in order to save!");
+                            MessageBox.Show(Lang.T("group.closeProgramsSave"));
                             return;
                         }
                     }
@@ -804,7 +805,7 @@ namespace client.Forms
                 }
                 catch (Exception)
                 {
-                    MessageBox.Show("Please close all programs used within the taskbar group in order to delete!");
+                    MessageBox.Show(Lang.T("group.closeProgramsDelete"));
                     return;
                 }
 
@@ -829,7 +830,7 @@ namespace client.Forms
             int num = int.Parse(lblNum.Text);
             if (num > 19)
             {
-                lblErrorNum.Text = "Max width";
+                lblErrorNum.Text = Lang.T("group.errMaxWidth");
                 lblErrorNum.Visible = true;
             }
             else
@@ -846,7 +847,7 @@ namespace client.Forms
             int num = int.Parse(lblNum.Text);
             if (num == 1)
             {
-                lblErrorNum.Text = "Width cant be less than 1";
+                lblErrorNum.Text = Lang.T("group.errMinWidth");
                 lblErrorNum.Visible = true;
             }
             else
@@ -913,7 +914,7 @@ namespace client.Forms
             radioTheme.ForeColor = Color.White;
             radioTheme.Location = new Point(165, 4);
             radioTheme.Name = "radioTheme";
-            radioTheme.Text = "Thème Windows";
+            radioTheme.Text = Lang.T("group.colorTheme");
             radioTheme.UseVisualStyleBackColor = true;
             radioTheme.Click += new EventHandler(this.radioTheme_Click);
 
@@ -922,10 +923,55 @@ namespace client.Forms
             lblThemeInfo.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, ((byte)(0)));
             lblThemeInfo.ForeColor = Color.Gray;
             lblThemeInfo.Location = new Point(183, 28);
-            lblThemeInfo.Text = "Fond flouté\nclair / sombre auto";
+            lblThemeInfo.Text = Lang.T("group.colorThemeInfo");
 
             colorConfigPage.Controls.Add(radioTheme);
             colorConfigPage.Controls.Add(lblThemeInfo);
+
+            ApplyLanguage();
+        }
+
+        // Barre de titre sombre, assortie à la fenêtre
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Theme.ApplyTitleBar(this.Handle, true, this.BackColor, Color.White);
+        }
+
+        // ---------- Traduction de la fenêtre ----------
+
+        private void ApplyLanguage()
+        {
+            this.Text = Lang.T("group.titleNew");
+            lblWith.Text = Lang.T("group.width");
+            cmdSave.Text = Lang.T("group.save");
+            cmdExit.Text = Lang.T("group.exit");
+            cmdDelete.Text = Lang.T("group.delete");
+            lblAddGroupIcon.Text = Lang.T("group.changeIcon");
+            lblAddGroupIconDesc.Text = Lang.T("group.changeIconDesc");
+            txtGroupName.Text = Lang.T("group.namePlaceholder");
+            lblAddShortcut.Text = Lang.T("group.addShortcut");
+            generalConfigPage.Text = Lang.T("group.tabGeneral");
+            colorConfigPage.Text = Lang.T("group.tabColor");
+            pnlAllowOpenAll.Text = Lang.T("group.allowOpenAll");
+            IconSeparationText.Text = Lang.T("group.iconSeparation");
+            IconSizeText.Text = Lang.T("group.iconSize");
+            lblOpacityTooltip.Text = Lang.T("group.opacity");
+            radioDark.Text = Lang.T("group.colorDark");
+            radioLight.Text = Lang.T("group.colorLight");
+            radioSystem.Text = Lang.T("group.colorSystem");
+            radioCustom.Text = Lang.T("group.colorCustom");
+            cmdSelectProgramPath.Text = Lang.T("group.selectProgram");
+            label10.Text = Lang.T("group.programPath");
+            cmdSelectDirectory.Text = Lang.T("group.selectDirectory");
+            label5.Text = Lang.T("group.workingDir");
+            label3.Text = Lang.T("group.arguments");
+            confirmDelete.Text = Lang.T("group.yes");
+            label2.Text = Lang.T("group.confirmDelete");
+
+            // Les carrés de couleur personnalisée se placent juste après le texte (sa longueur dépend de la langue)
+            pnlCustomColor.Left = radioCustom.Left + radioCustom.PreferredSize.Width + 6;
+            pnlCustomColor1.Left = pnlCustomColor.Right + 8;
         }
 
         private void radioTheme_Click(object sender, EventArgs e)
@@ -999,14 +1045,14 @@ namespace client.Forms
         private void txtGroupName_MouseClick(object sender, MouseEventArgs e)
         {
             resetSelection();
-            if (txtGroupName.Text == "Name the new group...")
+            if (txtGroupName.Text == Lang.T("group.namePlaceholder"))
                 txtGroupName.Text = "";
         }
 
         private void txtGroupName_Leave(object sender, EventArgs e)
         {
             if (txtGroupName.Text == "")
-                txtGroupName.Text = "Name the new group...";
+                txtGroupName.Text = Lang.T("group.namePlaceholder");
         }
 
         // Error labels

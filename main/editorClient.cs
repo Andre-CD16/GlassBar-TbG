@@ -1,4 +1,5 @@
-﻿using client.Forms;
+﻿using GlassBar.Shared;
+using client.Forms;
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -82,6 +83,9 @@ namespace client
             // Premier lancement : import automatique des groupes créés avec Taskbar Groups (version d'origine)
             Migration.ImportFromTaskbarGroups();
 
+            // Chargement de la langue choisie (ou de celle de Windows)
+            Lang.Init(client.Classes.Settings.settingInfo.language);
+
             // Creates folder for JIT compilation.
             try
             {System.Runtime.ProfileOptimization.SetProfileRoot(Paths.OptimizationProfilePath);} catch (Exception ex){}
@@ -112,7 +116,7 @@ namespace client
                     }
                 }
                 */
-                MessageBox.Show("This program does not have access to this directory!");
+                MessageBox.Show(Lang.T("app.noAccessDir"));
                 Process.GetCurrentProcess().Close();
             }
 

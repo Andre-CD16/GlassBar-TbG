@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GlassBar.Shared;
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 using client.Classes;
@@ -24,6 +25,8 @@ namespace client.User_controls
         public ucProgramShortcut()
         {
             InitializeComponent();
+            cmdDelete.Text = Lang.T("group.delete");
+            txtShortcutName.Text = Lang.T("shortcut.namePlaceholder");
             picShortcut.AllowDrop = true;
         }
 

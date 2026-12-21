@@ -107,6 +107,7 @@
     <Compile Include="Classes\HighResIcon.cs" />
     <Compile Include="Classes\AppInfo.cs" />
     <Compile Include="Classes\Migration.cs" />
+    <Compile Include="Classes\ModernUI.cs" />
     <Compile Include="Classes\IconFactory.cs" />
     <Compile Include="Classes\ImageFunctions.cs" />
     <Compile Include="Classes\Paths.cs" />
@@ -268,6 +269,15 @@
     </BootstrapperPackage>
   </ItemGroup>
   <ItemGroup />
+  <ItemGroup>
+    <!-- Traductions : code et fichiers de langue partagés avec l'autre projet -->
+    <Compile Include="..\Shared\Lang.cs">
+      <Link>Shared\Lang.cs</Link>
+    </Compile>
+    <EmbeddedResource Include="..\Shared\Languages\Lang_*.txt">
+      <Link>Languages\%(Filename)%(Extension)</Link>
+    </EmbeddedResource>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <AllowedReferenceRelatedFileExtensions>Microsoft.WindowsAPICodePack.xml</AllowedReferenceRelatedFileExtensions>

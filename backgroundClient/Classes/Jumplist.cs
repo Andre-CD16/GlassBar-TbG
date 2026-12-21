@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GlassBar.Shared;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -26,14 +27,14 @@ namespace backgroundClient.Classes
 
             JumpListCustomCategory userTaskbarCategory = new JumpListCustomCategory(AppInfo.Name);
 
-            JumpListLink openEdit = new JumpListLink(Paths.exeString, "Edit Group");
+            JumpListLink openEdit = new JumpListLink(Paths.exeString, Lang.T("jump.editGroup"));
             openEdit.Arguments = "editingGroupMode " + Name;
             openEdit.IconReference = new IconReference(Path.Combine(categoryPath, "GroupIcon.ico"), 0);
             userTaskbarCategory.AddJumpListItems(openEdit);
 
             if (allowOpenAll)
             {
-                JumpListLink openAllShortcuts = new JumpListLink(Paths.exeString, "Open all shortcuts");
+                JumpListLink openAllShortcuts = new JumpListLink(Paths.exeString, Lang.T("jump.openAll"));
                 openAllShortcuts.Arguments = Name + " tskBaropen_allGroup";
                 openAllShortcuts.IconReference = new IconReference(Path.Combine(categoryPath, "GroupIcon.ico"), 0);
                 userTaskbarCategory.AddJumpListItems(openAllShortcuts);

@@ -1,4 +1,5 @@
-﻿using ChinhDo.Transactions;
+using GlassBar.Shared;
+using ChinhDo.Transactions;
 using client.Classes;
 using client.User_controls;
 using IWshRuntimeLibrary;
@@ -31,13 +32,15 @@ namespace client.Forms
             System.Runtime.ProfileOptimization.StartProfile("frmClient.Profile");
             InitializeComponent();
             eDpi = Display(DpiType.Effective);
-            this.MaximumSize = new Size(Screen.PrimaryScreen.WorkingArea.Width, Screen.PrimaryScreen.WorkingArea.Height);
-            this.MinimumSize = new Size(Size.Width + 1, Size.Height);  // +1 seems to fix the bottomscroll bar randomly appearing.
+            ApplyLanguage();
+            BuildModernLayout();
             Reload();
 
             currentVersion.Text = "v" + System.Reflection.Assembly.GetEntryAssembly().GetName().Version.ToString();
 
-            githubVersion.Text = Task.Run(() => getVersionData()).Result;
+            // Vérification de la dernière version : désactivée pour l'instant,
+            // elle sera reliée à notre propre dépôt GitHub (étape 4)
+            // githubVersion.Text = Task.Run(() => getVersionData()).Result;
 
             if (arguments.Count > 2 && arguments[1] == "editingGroupMode" && Directory.Exists(Path.Combine(Paths.ConfigPath, arguments[2])))
             {
@@ -90,10 +93,7 @@ namespace client.Forms
                 }
 
                 MessageBox.Show(
-                    "Vos groupes Taskbar Groups ont été importés dans " + AppInfo.Name + ".\r\n\r\n" +
-                    "Dernière étape : désépinglez les anciens groupes de la barre des tâches, " +
-                    "puis épinglez les nouveaux (clic droit sur chaque raccourci > Épingler à la barre des tâches).\r\n\r\n" +
-                    "Le dossier des raccourcis va s'ouvrir.",
+                    Lang.T("migration.done", AppInfo.Name),
                     AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 try { Process.Start("explorer.exe", "\"" + Paths.ShortcutsPath + "\""); } catch { }
@@ -101,7 +101,6 @@ namespace client.Forms
             //pnlExistingGroups.AutoScroll = true;
             //pnlExistingGroups.AutoSize = true;
             //flowLayoutPanel1.AutoScroll = true;
-            pnlExistingShortcuts.AutoSize = true;
             Reset();
         }
 
@@ -119,8 +118,11 @@ namespace client.Forms
         }
         public void Reload()
         {
-            // flush and reload existing groups
-            pnlExistingShortcuts.Controls.Clear();
+            // Vide puis recharge la liste des groupes
+            pnlGroups.SuspendLayout();
+            foreach (Control old in pnlGroups.Controls.Cast<Control>().ToList()) if (old != lblEmpty) old.Dispose();
+            pnlGroups.Controls.Clear();
+            categoryList.Clear();
 
             List<String> subDirectories = new List<String>();
 
@@ -143,7 +145,6 @@ namespace client.Forms
 
 
             //string[] subDirectories = Directory.GetDirectories(Paths.ConfigPath);
-            pnlExistingShortcuts.SuspendLayout();
             foreach (string dir in subDirectories)
             {
                 try
@@ -155,7 +156,9 @@ namespace client.Forms
                     MessageBox.Show(ex.Message);
                 }
             }
-            pnlExistingShortcuts.ResumeLayout(true);
+            // Aucun groupe : petit message d'accueil
+            if (categoryList.Count == 0) pnlGroups.Controls.Add(lblEmpty);
+            pnlGroups.ResumeLayout(true);
 
             /*
             if (pnlExistingGroups.HasChildren) // helper if no group is created
@@ -180,15 +183,14 @@ namespace client.Forms
             categoryList.Add(category);
 
             ucCategoryPanel newCategory = new ucCategoryPanel(this, category);
-            pnlExistingShortcuts.RowCount += 1;
-            pnlExistingShortcuts.Controls.Add(newCategory,0, pnlExistingShortcuts.RowCount - 1);
-            newCategory.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            //newCategory.Top = pnlExistingGroups.Height - newCategory.Height;
-            //newCategory.Dock = DockStyle.Top;
-            newCategory.Show();
-            newCategory.BringToFront();
-            newCategory.MouseEnter += new System.EventHandler((sender, e) => EnterControl(sender, e, newCategory));
-            newCategory.MouseLeave += new System.EventHandler((sender, e) => LeaveControl(sender, e, newCategory));
+            newCategory.Width = CardWidth();
+            pnlGroups.Controls.Add(newCategory);
+        }
+
+        // Largeur d'une carte : toute la largeur disponible, moins la place de la barre de défilement
+        private int CardWidth()
+        {
+            return Math.Max(Theme.S(400), pnlGroups.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - Theme.S(4));
         }
 
         public void Reset()
@@ -197,8 +199,17 @@ namespace client.Forms
             {
                 eDpi = Display(DpiType.Effective);
             }
-            pnlAddGroup.Top = pnlExistingShortcuts.Bottom + (int)(20 * eDpi / 96);
-            pnlAddGroup.Left = ((this.ClientSize.Width+pnlLeftColumn.Width) - pnlAddGroup.Width) / 2 ;
+            if (pnlGroups == null) return;
+
+            // Les cartes suivent la largeur de la fenêtre
+            int width = CardWidth();
+            pnlGroups.SuspendLayout();
+            foreach (Control c in pnlGroups.Controls)
+            {
+                if (c is ucCategoryPanel) c.Width = width;
+            }
+            lblEmpty.MaximumSize = new Size(width, 0);
+            pnlGroups.ResumeLayout(true);
         }
 
         private void cmdAddGroup_Click(object sender, EventArgs e)
@@ -255,7 +266,7 @@ namespace client.Forms
             if ((string)portabilityButton.Tag != "n")
             {
 
-                DialogResult res = MessageBox.Show("NOTE: Pressing OK will move the following folders back to the AppData folder (config, Shortcuts) and will move Taskbar Groups Background exe back to AppData.\r\n\r\nWARNING: PLASE DO NOT CLOSE THIS APPLICATION UNTIL A COMPLETION POPUP APPEARS.", "Confirmation", MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
+                DialogResult res = MessageBox.Show(Lang.T("client.portableOffConfirm"), Lang.T("client.confirmTitle"), MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
                 if (res == DialogResult.OK)
                 {
                     portibleModeToggle(0);
@@ -263,13 +274,304 @@ namespace client.Forms
             }
             else
             {
-                DialogResult res = MessageBox.Show("NOTE: Pressing OK will move the following folders to the CURRENT folder (config, Shortcuts) and will move Taskbar Groups Background exe to the CURENT folder.\r\n\r\nWARNING: PLASE DO NOT CLOSE THIS APPLICATION UNTIL A COMPLETION POPUP APPEARS.", "Confirmation", MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
+                DialogResult res = MessageBox.Show(Lang.T("client.portableOnConfirm"), Lang.T("client.confirmTitle"), MessageBoxButtons.OKCancel, MessageBoxIcon.Information);
 
                 if (res == DialogResult.OK)
                 {
                     portibleModeToggle(1);
                 }
             }
+        }
+
+        // ---------- Traduction de la fenêtre ----------
+
+        private void ApplyLanguage()
+        {
+            this.Text = AppInfo.Name;
+            label1.Text = AppInfo.Name;
+            label2.Text = Lang.T("client.subtitle");
+            lblAddGroup.Text = Lang.T("client.addGroup");
+            lblHelpTitle.Text = Lang.T("client.helpStart");
+            label3.Text = Lang.T("client.pinTitle");
+            label5.Text = Lang.T("client.pinStep1");
+            lblHelp1.Text = Lang.T("client.pinStep2");
+            lblHelp2.Text = Lang.T("client.pinStep3");
+            lblHelp3.Text = Lang.T("client.pinStep4");
+            label11.Text = Lang.T("client.portableTitle");
+            label7.Text = Lang.T("client.portableMode");
+            label8.Text = Lang.T("client.portableNote");
+            label4.Text = Lang.T("client.issues");
+            githubLink.Text = Lang.T("client.reportGithub");
+            label6.Text = Lang.T("client.currentVersion");
+            githubLabel.Text = Lang.T("client.latestVersion");
+        }
+
+        // ---------------------------------------------------------------------------------
+        // Nouvelle interface (relooking) : colonne de gauche + liste des groupes en cartes.
+        // Les anciens contrôles du Designer sont masqués ; certains sont réutilisés
+        // (interrupteur du mode portable, lien GitHub) pour garder leur fonctionnement.
+        // ---------------------------------------------------------------------------------
+
+        private ComboBox cmbLanguage;
+        private bool languageSelectorReady = false;
+        private Panel pnlSidebar;
+        private Panel pnlMain;
+        private Panel pnlHeader;
+        private FlowLayoutPanel pnlGroups;
+        private Label lblEmpty;
+        private ModernButton btnNewGroup;
+
+        private void BuildModernLayout()
+        {
+            this.SuspendLayout();
+
+            // Anciens blocs masqués
+            pnlLeftColumn.Visible = false;
+            panel1.Visible = false;
+            pnlExistingShortcuts.Visible = false;
+            pnlAddGroup.Visible = false;
+
+            this.BackColor = Theme.Bg;
+            this.Text = AppInfo.Name;
+
+            // ---------- Colonne de gauche ----------
+            pnlSidebar = new Panel
+            {
+                Dock = DockStyle.Left,
+                Width = Theme.S(272),
+                BackColor = Theme.Side,
+                Padding = new Padding(Theme.S(20), Theme.S(24), Theme.S(20), Theme.S(20))
+            };
+            pnlSidebar.Paint += (s, e) =>
+            {
+                using (Pen p = new Pen(Theme.Border))
+                    e.Graphics.DrawLine(p, pnlSidebar.Width - 1, 0, pnlSidebar.Width - 1, pnlSidebar.Height);
+            };
+            int inner = Theme.S(232);
+            int left = Theme.S(20);
+
+            // Logo + nom de l'application
+            RoundedPanel logoBox = new RoundedPanel { Radius = 10, FillColor = Theme.AccentSoft, BackColor = Theme.Side };
+            logoBox.Bounds = new Rectangle(left, Theme.S(24), Theme.S(40), Theme.S(40));
+            PictureBox logo = new PictureBox
+            {
+                BackColor = Theme.AccentSoft,
+                SizeMode = PictureBoxSizeMode.Zoom,
+                Bounds = new Rectangle(Theme.S(8), Theme.S(8), Theme.S(24), Theme.S(24))
+            };
+            try { logo.Image = new Icon(this.Icon, 32, 32).ToBitmap(); } catch { }
+            logoBox.Controls.Add(logo);
+            pnlSidebar.Controls.Add(logoBox);
+
+            Label lblAppName = NewLabel(AppInfo.Name, Theme.UiFontSemibold(12F), Theme.Text, Theme.Side);
+            lblAppName.Location = new Point(left + Theme.S(52), Theme.S(23));
+            pnlSidebar.Controls.Add(lblAppName);
+            Label lblTagline = NewLabel(Lang.T("client.tagline"), Theme.UiFont(9F), Theme.Sub, Theme.Side);
+            lblTagline.Location = new Point(left + Theme.S(52), Theme.S(46));
+            pnlSidebar.Controls.Add(lblTagline);
+
+            // Encadré d'aide : épingler un groupe en 3 étapes
+            RoundedPanel helpCard = new RoundedPanel { Radius = 12, FillColor = Theme.Card, BorderColor = Theme.Border, BackColor = Theme.Side };
+            helpCard.Location = new Point(left, Theme.S(88));
+            helpCard.Width = inner;
+            Label lblPinTitle = NewLabel(Lang.T("client.pinTitle"), Theme.UiFontSemibold(9.75F), Theme.Text, Theme.Card);
+            lblPinTitle.Location = new Point(Theme.S(16), Theme.S(14));
+            helpCard.Controls.Add(lblPinTitle);
+
+            int y = Theme.S(44);
+            string[] steps = { Lang.T("client.pinStep1"), Lang.T("client.pinStep2"), Lang.T("client.pinStep3") };
+            for (int i = 0; i < steps.Length; i++)
+            {
+                StepBadge badge = new StepBadge
+                {
+                    Text = (i + 1).ToString(),
+                    Font = Theme.UiFontSemibold(8F),
+                    BackColor = Theme.Card,
+                    Bounds = new Rectangle(Theme.S(16), y, Theme.S(20), Theme.S(20))
+                };
+                Label step = NewLabel(steps[i], Theme.UiFont(9.75F), Theme.Sub, Theme.Card);
+                step.MaximumSize = new Size(inner - Theme.S(44) - Theme.S(14), 0);
+                step.Location = new Point(Theme.S(44), y);
+                helpCard.Controls.Add(badge);
+                helpCard.Controls.Add(step);
+                y = Math.Max(step.Bottom, badge.Bottom) + Theme.S(10);
+            }
+            helpCard.Height = y + Theme.S(6);
+            pnlSidebar.Controls.Add(helpCard);
+
+            // Bas de la colonne : langue, mode portable, version
+            Panel bottom = new Panel { Dock = DockStyle.Bottom, Height = Theme.S(172), BackColor = Theme.Side };
+
+            Label lblLangTitle = NewLabel(Lang.T("client.language").TrimEnd(' ', ':', '\u00A0'), Theme.UiFont(9F), Theme.Sub, Theme.Side);
+            lblLangTitle.Location = new Point(0, 0);
+            bottom.Controls.Add(lblLangTitle);
+
+            cmbLanguage = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Theme.Card,
+                ForeColor = Theme.Text,
+                Font = Theme.UiFont(9.75F),
+                Location = new Point(0, Theme.S(22)),
+                Width = inner,
+                AccessibleName = Lang.T("client.language")
+            };
+            foreach (Lang.LanguageInfo language in Lang.Available())
+            {
+                cmbLanguage.Items.Add(language);
+                if (language.Code == Lang.Code) cmbLanguage.SelectedItem = language;
+            }
+            cmbLanguage.SelectedIndexChanged += cmbLanguage_SelectedIndexChanged;
+            bottom.Controls.Add(cmbLanguage);
+
+            Label lblPortable = NewLabel(Lang.T("client.portableMode"), Theme.UiFont(9.75F), Theme.Text, Theme.Side);
+            lblPortable.Location = new Point(0, Theme.S(72));
+            bottom.Controls.Add(lblPortable);
+            Label lblPortableDesc = NewLabel(Lang.T("client.portableDesc"), Theme.UiFont(9F), Theme.Sub, Theme.Side);
+            lblPortableDesc.Location = new Point(0, Theme.S(94));
+            bottom.Controls.Add(lblPortableDesc);
+
+            // Interrupteur du mode portable : on réutilise le bouton existant, redessiné
+            portabilityButton.Parent = bottom;
+            portabilityButton.Text = "";
+            portabilityButton.FlatStyle = FlatStyle.Flat;
+            portabilityButton.FlatAppearance.BorderSize = 0;
+            portabilityButton.BackColor = Theme.Side;
+            portabilityButton.Size = new Size(Theme.S(44), Theme.S(24));
+            portabilityButton.Location = new Point(inner - Theme.S(44), Theme.S(80));
+            portabilityButton.Cursor = Cursors.Hand;
+            portabilityButton.AccessibleName = Lang.T("client.portableMode");
+            portabilityButton.Paint += PaintPortableToggle;
+
+            Panel separator = new Panel { BackColor = Theme.Border, Bounds = new Rectangle(0, Theme.S(128), inner, 1) };
+            bottom.Controls.Add(separator);
+
+            Version v = System.Reflection.Assembly.GetEntryAssembly().GetName().Version;
+            Label lblVersion = NewLabel(Lang.T("client.version", v.Major + "." + v.Minor + "." + v.Build), Theme.UiFont(9F), Theme.Sub, Theme.Side);
+            lblVersion.Location = new Point(0, Theme.S(144));
+            bottom.Controls.Add(lblVersion);
+
+            githubLink.Parent = bottom;
+            githubLink.Text = Lang.T("client.reportBug");
+            githubLink.Font = Theme.UiFont(9F);
+            githubLink.LinkColor = Theme.AccentText;
+            githubLink.ActiveLinkColor = Theme.AccentText;
+            githubLink.VisitedLinkColor = Theme.AccentText;
+            githubLink.BackColor = Theme.Side;
+            githubLink.AutoSize = true;
+            githubLink.Location = new Point(inner - TextRenderer.MeasureText(githubLink.Text, githubLink.Font).Width, Theme.S(144));
+
+            pnlSidebar.Controls.Add(bottom);
+
+            // ---------- Zone principale ----------
+            pnlMain = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Theme.Bg,
+                Padding = new Padding(Theme.S(40), Theme.S(32), Theme.S(40), Theme.S(16))
+            };
+
+            pnlHeader = new Panel { Dock = DockStyle.Top, Height = Theme.S(96), BackColor = Theme.Bg };
+            Label lblMyGroups = NewLabel(Lang.T("client.myGroups"), Theme.UiFontSemibold(20F), Theme.Text, Theme.Bg);
+            lblMyGroups.Location = new Point(-Theme.S(3), 0);
+            pnlHeader.Controls.Add(lblMyGroups);
+            Label lblSubtitle = NewLabel(Lang.T("client.subtitle"), Theme.UiFont(10.5F), Theme.Sub, Theme.Bg);
+            lblSubtitle.Location = new Point(0, Theme.S(44));
+            pnlHeader.Controls.Add(lblSubtitle);
+
+            btnNewGroup = new ModernButton
+            {
+                Style = ModernButton.Kind.Primary,
+                ShowPlus = true,
+                Text = Lang.T("client.newGroup"),
+                Font = Theme.UiFontSemibold(10.5F),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+            btnNewGroup.Size = new Size(btnNewGroup.IdealWidth(), Theme.S(40));
+            btnNewGroup.Click += cmdAddGroup_Click;
+            pnlHeader.Controls.Add(btnNewGroup);
+            pnlHeader.Resize += (s, e) => btnNewGroup.Location = new Point(pnlHeader.Width - btnNewGroup.Width, Theme.S(10));
+
+            pnlGroups = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoScroll = true,
+                BackColor = Theme.Bg,
+                Padding = Padding.Empty,
+                Margin = Padding.Empty
+            };
+
+            lblEmpty = NewLabel(Lang.T("client.empty"), Theme.UiFont(10.5F), Theme.Sub, Theme.Bg);
+            lblEmpty.Margin = new Padding(0, Theme.S(8), 0, 0);
+
+            pnlMain.Controls.Add(pnlGroups);
+            pnlMain.Controls.Add(pnlHeader);
+            pnlGroups.BringToFront(); // Le panneau "Fill" doit être placé en dernier
+
+            this.Controls.Add(pnlSidebar);
+            this.Controls.Add(pnlMain);
+            pnlMain.BringToFront();
+
+            // Taille de la fenêtre
+            Rectangle area = Screen.PrimaryScreen.WorkingArea;
+            this.MinimumSize = new Size(Math.Min(Theme.S(900), area.Width), Math.Min(Theme.S(600), area.Height));
+            this.ClientSize = new Size(Math.Min(Theme.S(1280), area.Width - 40), Math.Min(Theme.S(820), area.Height - 60));
+
+            languageSelectorReady = true;
+            this.ResumeLayout(true);
+        }
+
+        private static Label NewLabel(string text, Font font, Color fore, Color back)
+        {
+            return new Label { Text = text, Font = font, ForeColor = fore, BackColor = back, AutoSize = true, UseMnemonic = false };
+        }
+
+        // Dessin de l'interrupteur du mode portable (couvre l'ancienne image)
+        private void PaintPortableToggle(object sender, PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            bool on = (string)portabilityButton.Tag == "y";
+            g.Clear(Theme.Side);
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+            int w = portabilityButton.Width, h = portabilityButton.Height;
+            Rectangle pill = new Rectangle(1, 1, w - 3, h - 3);
+            using (System.Drawing.Drawing2D.GraphicsPath path = Theme.RoundedRect(pill, pill.Height / 2))
+            {
+                if (on) using (SolidBrush b = new SolidBrush(Theme.ToggleOn)) g.FillPath(b, path);
+                else using (Pen p = new Pen(Theme.ToggleBorder, 1.5f)) g.DrawPath(p, path);
+            }
+
+            int knob = h - Theme.S(10);
+            int x = on ? w - Theme.S(5) - knob - 1 : Theme.S(5);
+            using (SolidBrush b = new SolidBrush(on ? Color.White : Theme.ToggleKnob))
+                g.FillEllipse(b, x, (h - knob) / 2 - 1, knob, knob);
+        }
+
+        // Barre de titre assortie au thème
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Theme.ApplyTitleBar(this.Handle, !Theme.Light, Theme.Side, Theme.Text);
+        }
+
+        // Changement de langue : on mémorise le choix puis on redémarre l'éditeur
+        private void cmbLanguage_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (!languageSelectorReady) return;
+            Lang.LanguageInfo choice = cmbLanguage.SelectedItem as Lang.LanguageInfo;
+            if (choice == null || choice.Code == Lang.Code) return;
+
+            Settings.settingInfo.language = choice.Code;
+            Settings.writeXML();
+
+            // Le programme d'arrière-plan redémarrera dans la nouvelle langue au prochain clic sur un groupe
+            try { Category.closeBackgroundApp(); } catch { }
+
+            Application.Restart();
         }
 
         public static void changeAllShortcuts()
@@ -382,11 +684,11 @@ namespace client.Forms
                     
                     scope1.Complete();
 
-                    MessageBox.Show("File moving done!");
+                    MessageBox.Show(Lang.T("client.moveDone"));
                 }
             }
             catch(IOException e) {
-                MessageBox.Show("The application does not have access to this directory!\r\n\r\nError: " + e.Message);
+                MessageBox.Show(Lang.T("client.noAccess", e.Message));
             }
         }
 

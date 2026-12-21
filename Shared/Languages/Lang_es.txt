@@ -1,0 +1,96 @@
+# GlassBar-TbG - Español
+@name = Español
+
+# --- General ---
+app.noAccessDir = ¡Este programa no tiene acceso a esta carpeta!
+settings.locked = Es posible que Settings.xml esté abierto en otro programa.\n\nError: {0}
+settings.lockedTitle = Error
+
+# --- Ventana principal ---
+client.subtitle = Agrupa tus programas favoritos y ánclalos a la barra de tareas
+client.addGroup = Añadir un grupo
+client.helpStart = Haz clic en «Añadir un grupo» para empezar
+client.helpClickGroup = Haz clic en un grupo para anclarlo a la barra de tareas
+client.pinTitle = Anclar un grupo
+client.pinStep1 = Haz clic en «Abrir carpeta» en un grupo
+client.pinStep2 = Clic derecho en el acceso directo con el nombre del grupo
+client.pinStep3 = «Anclar a la barra de tareas»
+client.pinStep4 = 4. ¡Disfruta de tu nuevo grupo!
+client.portableTitle = ¿Versión portátil?
+client.portableMode = Modo portátil
+client.portableNote = Nota: esta opción mueve todas tus carpetas (configuración + accesos directos) junto al programa. El programa en segundo plano se copia aquí y se crea un nuevo archivo de ajustes. Todos los accesos directos apuntarán a esta carpeta.
+client.issues = ¿Un error?
+client.reportGithub = Infórmalo en GitHub
+client.currentVersion = Versión actual:
+client.latestVersion = Última versión:
+client.language = Idioma:
+client.confirmTitle = Confirmación
+client.portableOffConfirm = NOTA: al pulsar Aceptar, las carpetas config y Shortcuts, así como el programa en segundo plano, volverán a la carpeta AppData.\n\nATENCIÓN: no cierres la aplicación hasta que aparezca el mensaje final.
+client.portableOnConfirm = NOTA: al pulsar Aceptar, las carpetas config y Shortcuts, así como el programa en segundo plano, se moverán a la carpeta actual (junto al programa).\n\nATENCIÓN: no cierres la aplicación hasta que aparezca el mensaje final.
+client.moveDone = ¡Archivos movidos correctamente!
+client.noAccess = ¡La aplicación no tiene acceso a esta carpeta!\n\nError: {0}
+migration.done = Tus grupos de Taskbar Groups se han importado a {0}.\n\nÚltimo paso: desancla los grupos antiguos de la barra de tareas y ancla los nuevos (clic derecho en cada acceso directo > Anclar a la barra de tareas).\n\nAhora se abrirá la carpeta de accesos directos.
+
+# --- Lista de grupos ---
+panel.editGroup = Editar
+panel.programMissing = Programa no encontrado
+
+# --- Editor de grupo ---
+group.titleNew = Nuevo grupo
+group.titleEdit = Editar grupo
+group.width = Ancho:
+group.save = Guardar
+group.exit = Cerrar
+group.delete = Eliminar
+group.changeIcon = Cambiar el icono del grupo
+group.changeIconDesc = Elige el icono que se muestra en la barra de tareas
+group.namePlaceholder = Ponle nombre al nuevo grupo...
+group.addShortcut = Añadir un acceso directo
+group.tabGeneral = General
+group.tabColor = Colores
+group.allowOpenAll = Abrir todos los accesos a la vez (Ctrl + Intro)
+group.iconSeparation = Espaciado:
+group.iconSize = Tamaño de iconos:
+group.opacity = Opacidad:
+group.colorDark = Oscuro
+group.colorLight = Claro
+group.colorSystem = Color de énfasis
+group.colorCustom = Personalizado
+group.colorTheme = Tema de Windows
+group.colorThemeInfo = Fondo desenfocado\nclaro / oscuro auto
+group.selectProgram = Elegir programa
+group.programPath = Ruta del programa:
+group.selectDirectory = Elegir carpeta
+group.workingDir = Carpeta de trabajo:
+group.arguments = Argumentos:
+group.yes = Sí
+group.confirmDelete = ¿Seguro que quieres eliminar este grupo?
+group.errMaxShortcuts = Máximo 50 accesos directos por grupo
+group.errNoName = Introduce un nombre
+group.errNameExists = Ya existe un grupo con este nombre
+group.errSpecialChars = El nombre no debe contener caracteres especiales
+group.errNoShortcut = Añade al menos un acceso directo
+group.closeProgramsSave = ¡Cierra todos los programas de este grupo antes de guardar!
+group.closeProgramsDelete = ¡Cierra todos los programas de este grupo antes de eliminarlo!
+group.errMaxWidth = Ancho máximo alcanzado
+group.errMinWidth = El ancho no puede ser inferior a 1
+shortcut.namePlaceholder = Nombre del programa
+
+# --- Ventana del grupo / barra de tareas ---
+bkg.editorMoved = El editor se ha movido desde la última vez. Ábrelo de nuevo para que actualice su ubicación.
+bkg.reopenEditor = Abre una vez el editor de GlassBar-TbG para que registre su ubicación.
+jump.editGroup = Editar grupo
+jump.openAll = Abrir todos los accesos directos
+
+
+# --- New interface (0.3) ---
+client.tagline = Grupos de la barra de tareas
+client.myGroups = Mis grupos
+client.newGroup = Nuevo grupo
+client.portableDesc = Grupos guardados junto al .exe
+client.version = Versión {0}
+client.reportBug = Informar de un error
+client.empty = Aún no hay grupos. Haz clic en «Nuevo grupo» para crear el primero.
+panel.openFolder = Abrir carpeta
+panel.shortcuts = {0} accesos directos
+panel.shortcut1 = 1 acceso directo

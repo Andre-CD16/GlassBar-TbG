@@ -1,0 +1,96 @@
+# GlassBar-TbG - Deutsch
+@name = Deutsch
+
+# --- Allgemein ---
+app.noAccessDir = Dieses Programm hat keinen Zugriff auf diesen Ordner!
+settings.locked = Settings.xml ist möglicherweise in einem anderen Programm geöffnet.\n\nFehler: {0}
+settings.lockedTitle = Fehler
+
+# --- Hauptfenster ---
+client.subtitle = Gruppiere deine Lieblingsprogramme und hefte sie an die Taskleiste an
+client.addGroup = Gruppe hinzufügen
+client.helpStart = Klicke auf „Gruppe hinzufügen“, um zu beginnen
+client.helpClickGroup = Klicke auf eine Gruppe, um sie an die Taskleiste anzuheften
+client.pinTitle = Gruppe anheften
+client.pinStep1 = Klicke bei einer Gruppe auf „Ordner öffnen“
+client.pinStep2 = Rechtsklick auf die Verknüpfung mit dem Gruppennamen
+client.pinStep3 = „An Taskleiste anheften“
+client.pinStep4 = 4. Viel Spaß mit deiner neuen Gruppe!
+client.portableTitle = Portable Version?
+client.portableMode = Portabler Modus
+client.portableNote = Hinweis: Diese Option verschiebt alle deine Ordner (Konfiguration + Verknüpfungen) neben das Programm. Das Hintergrundprogramm wird hierher kopiert und eine neue Einstellungsdatei wird erstellt. Alle Verknüpfungen zeigen dann auf diesen Ordner.
+client.issues = Einen Fehler gefunden?
+client.reportGithub = Auf GitHub melden
+client.currentVersion = Aktuelle Version:
+client.latestVersion = Neueste Version:
+client.language = Sprache:
+client.confirmTitle = Bestätigung
+client.portableOffConfirm = HINWEIS: Mit OK werden die Ordner config und Shortcuts sowie das Hintergrundprogramm zurück in den AppData-Ordner verschoben.\n\nACHTUNG: Schließe die Anwendung nicht, bevor die Abschlussmeldung erscheint.
+client.portableOnConfirm = HINWEIS: Mit OK werden die Ordner config und Shortcuts sowie das Hintergrundprogramm in den aktuellen Ordner (neben das Programm) verschoben.\n\nACHTUNG: Schließe die Anwendung nicht, bevor die Abschlussmeldung erscheint.
+client.moveDone = Dateien erfolgreich verschoben!
+client.noAccess = Die Anwendung hat keinen Zugriff auf diesen Ordner!\n\nFehler: {0}
+migration.done = Deine Taskbar-Groups-Gruppen wurden in {0} importiert.\n\nLetzter Schritt: Löse die alten Gruppen von der Taskleiste und hefte die neuen an (Rechtsklick auf jede Verknüpfung > An Taskleiste anheften).\n\nDer Ordner mit den Verknüpfungen wird jetzt geöffnet.
+
+# --- Gruppenliste ---
+panel.editGroup = Bearbeiten
+panel.programMissing = Programm nicht gefunden
+
+# --- Gruppeneditor ---
+group.titleNew = Neue Gruppe
+group.titleEdit = Gruppe bearbeiten
+group.width = Breite:
+group.save = Speichern
+group.exit = Schließen
+group.delete = Löschen
+group.changeIcon = Gruppensymbol ändern
+group.changeIconDesc = Wähle das Symbol, das in der Taskleiste angezeigt wird
+group.namePlaceholder = Name der neuen Gruppe...
+group.addShortcut = Verknüpfung hinzufügen
+group.tabGeneral = Allgemein
+group.tabColor = Farben
+group.allowOpenAll = Alle Verknüpfungen auf einmal öffnen (Strg + Enter)
+group.iconSeparation = Abstand:
+group.iconSize = Symbolgröße:
+group.opacity = Deckkraft:
+group.colorDark = Dunkel
+group.colorLight = Hell
+group.colorSystem = Akzentfarbe
+group.colorCustom = Eigene
+group.colorTheme = Windows-Design
+group.colorThemeInfo = Unscharfer Hintergrund\nhell / dunkel auto
+group.selectProgram = Programm wählen
+group.programPath = Programmpfad:
+group.selectDirectory = Ordner wählen
+group.workingDir = Arbeitsordner:
+group.arguments = Argumente:
+group.yes = Ja
+group.confirmDelete = Möchtest du diese Gruppe wirklich löschen?
+group.errMaxShortcuts = Maximal 50 Verknüpfungen pro Gruppe
+group.errNoName = Bitte gib einen Namen ein
+group.errNameExists = Es gibt bereits eine Gruppe mit diesem Namen
+group.errSpecialChars = Der Name darf keine Sonderzeichen enthalten
+group.errNoShortcut = Füge mindestens eine Verknüpfung hinzu
+group.closeProgramsSave = Schließe vor dem Speichern alle Programme dieser Gruppe!
+group.closeProgramsDelete = Schließe vor dem Löschen alle Programme dieser Gruppe!
+group.errMaxWidth = Maximale Breite erreicht
+group.errMinWidth = Die Breite darf nicht kleiner als 1 sein
+shortcut.namePlaceholder = Programmname
+
+# --- Gruppenfenster / Taskleiste ---
+bkg.editorMoved = Der Editor wurde seit der letzten Nutzung verschoben. Öffne ihn erneut, damit er seinen Speicherort aktualisiert.
+bkg.reopenEditor = Öffne den GlassBar-TbG-Editor einmal, damit er seinen Speicherort registriert.
+jump.editGroup = Gruppe bearbeiten
+jump.openAll = Alle Verknüpfungen öffnen
+
+
+# --- New interface (0.3) ---
+client.tagline = Taskleisten-Gruppen
+client.myGroups = Meine Gruppen
+client.newGroup = Neue Gruppe
+client.portableDesc = Gruppen neben der .exe gespeichert
+client.version = Version {0}
+client.reportBug = Fehler melden
+client.empty = Noch keine Gruppe. Klicke auf „Neue Gruppe“, um die erste zu erstellen.
+panel.openFolder = Ordner öffnen
+panel.shortcuts = {0} Verknüpfungen
+panel.shortcut1 = 1 Verknüpfung

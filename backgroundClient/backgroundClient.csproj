@@ -160,5 +160,14 @@
       <Install>false</Install>
     </BootstrapperPackage>
   </ItemGroup>
+  <ItemGroup>
+    <!-- Traductions : code et fichiers de langue partagés avec l'autre projet -->
+    <Compile Include="..\Shared\Lang.cs">
+      <Link>Shared\Lang.cs</Link>
+    </Compile>
+    <EmbeddedResource Include="..\Shared\Languages\Lang_*.txt">
+      <Link>Languages\%(Filename)%(Extension)</Link>
+    </EmbeddedResource>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

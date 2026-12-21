@@ -1,0 +1,96 @@
+# GlassBar-TbG - Français
+@name = Français
+
+# --- Général ---
+app.noAccessDir = Ce programme n'a pas accès à ce dossier !
+settings.locked = Settings.xml est peut-être ouvert dans un autre programme.\n\nErreur : {0}
+settings.lockedTitle = Erreur
+
+# --- Fenêtre principale ---
+client.subtitle = Regroupez vos programmes préférés et épinglez-les à la barre des tâches
+client.addGroup = Ajouter un groupe
+client.helpStart = Cliquez sur « Ajouter un groupe » pour commencer
+client.helpClickGroup = Cliquez sur un groupe pour l'épingler à la barre des tâches
+client.pinTitle = Épingler un groupe
+client.pinStep1 = Cliquez sur « Ouvrir le dossier » d'un groupe
+client.pinStep2 = Clic droit sur le raccourci au nom du groupe
+client.pinStep3 = « Épingler à la barre des tâches »
+client.pinStep4 = 4. Profitez de votre nouveau groupe !
+client.portableTitle = Version portable ?
+client.portableMode = Mode portable
+client.portableNote = Note : cette option déplace tous vos dossiers (configuration + raccourcis) à côté du programme. Le programme d'arrière-plan est copié ici et un nouveau fichier de réglages est créé. Tous les raccourcis pointeront vers ce dossier.
+client.issues = Un bug ?
+client.reportGithub = Signalez-le sur GitHub
+client.currentVersion = Version actuelle :
+client.latestVersion = Dernière version :
+client.language = Langue :
+client.confirmTitle = Confirmation
+client.portableOffConfirm = NOTE : en cliquant sur OK, les dossiers config et Shortcuts, ainsi que le programme d'arrière-plan, seront replacés dans le dossier AppData.\n\nATTENTION : ne fermez pas l'application avant le message de fin.
+client.portableOnConfirm = NOTE : en cliquant sur OK, les dossiers config et Shortcuts, ainsi que le programme d'arrière-plan, seront déplacés dans le dossier actuel (à côté du programme).\n\nATTENTION : ne fermez pas l'application avant le message de fin.
+client.moveDone = Fichiers déplacés avec succès !
+client.noAccess = L'application n'a pas accès à ce dossier !\n\nErreur : {0}
+migration.done = Vos groupes Taskbar Groups ont été importés dans {0}.\n\nDernière étape : désépinglez les anciens groupes de la barre des tâches, puis épinglez les nouveaux (clic droit sur chaque raccourci > Épingler à la barre des tâches).\n\nLe dossier des raccourcis va s'ouvrir.
+
+# --- Liste des groupes ---
+panel.editGroup = Modifier
+panel.programMissing = Programme introuvable
+
+# --- Éditeur de groupe ---
+group.titleNew = Nouveau groupe
+group.titleEdit = Modifier le groupe
+group.width = Largeur :
+group.save = Enregistrer
+group.exit = Fermer
+group.delete = Supprimer
+group.changeIcon = Changer l'icône du groupe
+group.changeIconDesc = Choisissez l'icône affichée dans la barre des tâches
+group.namePlaceholder = Nommez le nouveau groupe...
+group.addShortcut = Ajouter un raccourci
+group.tabGeneral = Général
+group.tabColor = Couleurs
+group.allowOpenAll = Ouvrir tous les raccourcis d'un coup (Ctrl + Entrée)
+group.iconSeparation = Espacement :
+group.iconSize = Taille des icônes :
+group.opacity = Opacité :
+group.colorDark = Sombre
+group.colorLight = Clair
+group.colorSystem = Couleur d'accent
+group.colorCustom = Personnalisée
+group.colorTheme = Thème Windows
+group.colorThemeInfo = Fond flouté\nclair / sombre auto
+group.selectProgram = Choisir le programme
+group.programPath = Chemin du programme :
+group.selectDirectory = Choisir le dossier
+group.workingDir = Dossier de travail :
+group.arguments = Arguments :
+group.yes = Oui
+group.confirmDelete = Voulez-vous vraiment supprimer ce groupe ?
+group.errMaxShortcuts = 50 raccourcis maximum par groupe
+group.errNoName = Veuillez saisir un nom
+group.errNameExists = Un groupe porte déjà ce nom
+group.errSpecialChars = Le nom ne doit pas contenir de caractères spéciaux
+group.errNoShortcut = Ajoutez au moins un raccourci
+group.closeProgramsSave = Fermez tous les programmes de ce groupe avant d'enregistrer !
+group.closeProgramsDelete = Fermez tous les programmes de ce groupe avant de le supprimer !
+group.errMaxWidth = Largeur maximale atteinte
+group.errMinWidth = La largeur ne peut pas être inférieure à 1
+shortcut.namePlaceholder = Nom du programme
+
+# --- Fenêtre du groupe / barre des tâches ---
+bkg.editorMoved = L'éditeur a été déplacé depuis sa dernière utilisation. Ouvrez-le à nouveau pour qu'il mette à jour son emplacement.
+bkg.reopenEditor = Ouvrez une fois l'éditeur GlassBar-TbG pour qu'il enregistre son emplacement.
+jump.editGroup = Modifier le groupe
+jump.openAll = Ouvrir tous les raccourcis
+
+
+# --- Nouvelle interface (0.3) ---
+client.tagline = Groupes de barre des tâches
+client.myGroups = Mes groupes
+client.newGroup = Nouveau groupe
+client.portableDesc = Groupes rangés à côté du .exe
+client.version = Version {0}
+client.reportBug = Signaler un bug
+client.empty = Aucun groupe pour l'instant. Cliquez sur « Nouveau groupe » pour créer le premier.
+panel.openFolder = Ouvrir le dossier
+panel.shortcuts = {0} raccourcis
+panel.shortcut1 = 1 raccourci

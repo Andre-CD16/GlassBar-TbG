@@ -1,4 +1,5 @@
-﻿using backgroundClient.Classes;
+﻿using GlassBar.Shared;
+using backgroundClient.Classes;
 using IWshRuntimeLibrary;
 using Microsoft.VisualBasic.ApplicationServices;
 using System;
@@ -110,6 +111,9 @@ namespace backgroundClient
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+
+            // Chargement de la langue choisie dans l'éditeur (ou de celle de Windows)
+            Lang.Init(backgroundClient.Classes.Settings.settingInfo.language);
 
 
             new SingleInstanceApp().Run(Environment.GetCommandLineArgs());

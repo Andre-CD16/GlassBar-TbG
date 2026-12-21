@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GlassBar.Shared;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -61,7 +62,7 @@ namespace client.Classes
                 }
             }catch(IOException e)
             {
-                DialogResult result = MessageBox.Show("Settings.xml may be open in another file.\r\n\r\nError: " + e.Message, "Exit", MessageBoxButtons.OK);
+                DialogResult result = MessageBox.Show(Lang.T("settings.locked", e.Message), Lang.T("settings.lockedTitle"), MessageBoxButtons.OK);
                 Environment.Exit(4);
             }
         }
@@ -72,5 +73,9 @@ namespace client.Classes
     {
         [XmlElement]
         public bool portableMode { get; set; } = false;
+
+        // Langue choisie ("" = langue de Windows)
+        [XmlElement]
+        public string language { get; set; } = "";
     }
 }
