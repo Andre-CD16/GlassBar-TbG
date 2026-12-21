@@ -81,5 +81,21 @@ namespace backgroundClient.Classes
         // Langue choisie ("" = langue de Windows)
         [XmlElement]
         public string language { get; set; } = "";
+
+        // Couleur de l'application (logo, boutons, icônes de groupe par défaut)
+        [XmlElement]
+        public string accentColor { get; set; } = "#8B7CFF";
+
+        // Forme des icônes de groupe par défaut : folder, square, circle ou none
+        [XmlElement]
+        public string iconShape { get; set; } = "folder";
+
+        // Couleurs personnalisées mises en favoris
+        [XmlArray("favoriteColors"), XmlArrayItem("color")]
+        public List<string> favoriteColors { get; set; } = new List<string>();
+
+        // Logo importé par l'utilisateur ("" = logo par défaut)
+        [XmlElement]
+        public string customLogoPath { get; set; } = "";
     }
 }

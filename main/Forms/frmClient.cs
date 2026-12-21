@@ -1,4 +1,4 @@
-using GlassBar.Shared;
+﻿using GlassBar.Shared;
 using ChinhDo.Transactions;
 using client.Classes;
 using client.User_controls;
@@ -351,15 +351,16 @@ namespace client.Forms
             int left = Theme.S(20);
 
             // Logo + nom de l'application
-            RoundedPanel logoBox = new RoundedPanel { Radius = 10, FillColor = Theme.AccentSoft, BackColor = Theme.Side };
+            RoundedPanel logoBox = new RoundedPanel { Radius = 10, FillColor = Theme.Side, BackColor = Theme.Side };
             logoBox.Bounds = new Rectangle(left, Theme.S(24), Theme.S(40), Theme.S(40));
             PictureBox logo = new PictureBox
             {
-                BackColor = Theme.AccentSoft,
+                BackColor = Theme.Side,
                 SizeMode = PictureBoxSizeMode.Zoom,
-                Bounds = new Rectangle(Theme.S(8), Theme.S(8), Theme.S(24), Theme.S(24))
+                Bounds = new Rectangle(0, 0, Theme.S(40), Theme.S(40))
             };
-            try { logo.Image = new Icon(this.Icon, 32, 32).ToBitmap(); } catch { }
+            try { logo.Image = IconLibrary.CurrentAppLogo(Theme.S(48)); } catch { }
+            try { this.Icon = IconLibrary.ToIcon(IconLibrary.CurrentAppLogo(64)); } catch { }
             logoBox.Controls.Add(logo);
             pnlSidebar.Controls.Add(logoBox);
 
@@ -400,10 +401,21 @@ namespace client.Forms
             pnlSidebar.Controls.Add(helpCard);
 
             // Bas de la colonne : langue, mode portable, version
-            Panel bottom = new Panel { Dock = DockStyle.Bottom, Height = Theme.S(172), BackColor = Theme.Side };
+            Panel bottom = new Panel { Dock = DockStyle.Bottom, Height = Theme.S(222), BackColor = Theme.Side };
+
+            // Bouton "Apparence" : couleur, forme des icônes et logo
+            ModernButton btnAppearance = new ModernButton
+            {
+                Style = ModernButton.Kind.Outline,
+                Text = Lang.T("appearance.title"),
+                Font = Theme.UiFont(9.75F),
+                Bounds = new Rectangle(0, 0, inner, Theme.S(36))
+            };
+            btnAppearance.Click += (s, e) => OpenAppearance();
+            bottom.Controls.Add(btnAppearance);
 
             Label lblLangTitle = NewLabel(Lang.T("client.language").TrimEnd(' ', ':', '\u00A0'), Theme.UiFont(9F), Theme.Sub, Theme.Side);
-            lblLangTitle.Location = new Point(0, 0);
+            lblLangTitle.Location = new Point(0, Theme.S(50));
             bottom.Controls.Add(lblLangTitle);
 
             cmbLanguage = new ComboBox
@@ -413,7 +425,7 @@ namespace client.Forms
                 BackColor = Theme.Card,
                 ForeColor = Theme.Text,
                 Font = Theme.UiFont(9.75F),
-                Location = new Point(0, Theme.S(22)),
+                Location = new Point(0, Theme.S(72)),
                 Width = inner,
                 AccessibleName = Lang.T("client.language")
             };
@@ -426,10 +438,10 @@ namespace client.Forms
             bottom.Controls.Add(cmbLanguage);
 
             Label lblPortable = NewLabel(Lang.T("client.portableMode"), Theme.UiFont(9.75F), Theme.Text, Theme.Side);
-            lblPortable.Location = new Point(0, Theme.S(72));
+            lblPortable.Location = new Point(0, Theme.S(122));
             bottom.Controls.Add(lblPortable);
             Label lblPortableDesc = NewLabel(Lang.T("client.portableDesc"), Theme.UiFont(9F), Theme.Sub, Theme.Side);
-            lblPortableDesc.Location = new Point(0, Theme.S(94));
+            lblPortableDesc.Location = new Point(0, Theme.S(144));
             bottom.Controls.Add(lblPortableDesc);
 
             // Interrupteur du mode portable : on réutilise le bouton existant, redessiné
@@ -439,17 +451,17 @@ namespace client.Forms
             portabilityButton.FlatAppearance.BorderSize = 0;
             portabilityButton.BackColor = Theme.Side;
             portabilityButton.Size = new Size(Theme.S(44), Theme.S(24));
-            portabilityButton.Location = new Point(inner - Theme.S(44), Theme.S(80));
+            portabilityButton.Location = new Point(inner - Theme.S(44), Theme.S(130));
             portabilityButton.Cursor = Cursors.Hand;
             portabilityButton.AccessibleName = Lang.T("client.portableMode");
             portabilityButton.Paint += PaintPortableToggle;
 
-            Panel separator = new Panel { BackColor = Theme.Border, Bounds = new Rectangle(0, Theme.S(128), inner, 1) };
+            Panel separator = new Panel { BackColor = Theme.Border, Bounds = new Rectangle(0, Theme.S(178), inner, 1) };
             bottom.Controls.Add(separator);
 
             Version v = System.Reflection.Assembly.GetEntryAssembly().GetName().Version;
             Label lblVersion = NewLabel(Lang.T("client.version", v.Major + "." + v.Minor + "." + v.Build), Theme.UiFont(9F), Theme.Sub, Theme.Side);
-            lblVersion.Location = new Point(0, Theme.S(144));
+            lblVersion.Location = new Point(0, Theme.S(194));
             bottom.Controls.Add(lblVersion);
 
             githubLink.Parent = bottom;
@@ -460,7 +472,7 @@ namespace client.Forms
             githubLink.VisitedLinkColor = Theme.AccentText;
             githubLink.BackColor = Theme.Side;
             githubLink.AutoSize = true;
-            githubLink.Location = new Point(inner - TextRenderer.MeasureText(githubLink.Text, githubLink.Font).Width, Theme.S(144));
+            githubLink.Location = new Point(inner - TextRenderer.MeasureText(githubLink.Text, githubLink.Font).Width, Theme.S(194));
 
             pnlSidebar.Controls.Add(bottom);
 
@@ -522,6 +534,28 @@ namespace client.Forms
 
             languageSelectorReady = true;
             this.ResumeLayout(true);
+        }
+
+        // Fenêtre "Apparence" : après enregistrement, on redessine les icônes de groupe puis on redémarre l'éditeur
+        private void OpenAppearance()
+        {
+            using (frmAppearance dialog = new frmAppearance())
+            {
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            }
+
+            Theme.Load();
+            try { Category.closeBackgroundApp(); } catch { }
+            foreach (Category category in categoryList)
+            {
+                if (string.IsNullOrEmpty(category.IconGlyph)) continue;
+                try
+                {
+                    category.UpdateGroupIcon(IconLibrary.RenderGroupIcon(category.IconGlyph, Theme.AccentRaw, Settings.settingInfo.iconShape, 256));
+                }
+                catch { }
+            }
+            Application.Restart();
         }
 
         private static Label NewLabel(string text, Font font, Color fore, Color back)

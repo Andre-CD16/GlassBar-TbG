@@ -25,6 +25,10 @@ namespace client.Classes
         public int IconSize = 30;
         public int Separation = 8;
 
+        // Symbole de la bibliothèque d'icônes utilisé pour ce groupe (vide = image importée).
+        // Permet de redessiner l'icône quand la couleur ou la forme de l'application change.
+        public string IconGlyph;
+
         Regex specialCharRegex = new Regex("[*'\",_&#^@]");
 
         private static int[] iconSizes = new int[] {16,32,64,128,256,512};
@@ -69,6 +73,7 @@ namespace client.Classes
                 this.HoverColor = category.HoverColor;
                 this.IconSize = category.IconSize;
                 this.Separation = category.Separation;
+                this.IconGlyph = category.IconGlyph;
             }
 
         }
@@ -195,6 +200,17 @@ namespace client.Classes
                 writer.Serialize(file, this);
                 file.Close();
             }
+        }
+
+        // Remplace l'image et l'icône (.ico) du groupe, sans toucher au reste de sa configuration
+        public void UpdateGroupIcon(Image groupImage)
+        {
+            string groupPath = Path.Combine(Paths.ConfigPath, this.Name);
+            using (Image img = ImageFunctions.ResizeImage(groupImage, 256, 256))
+            {
+                img.Save(Path.Combine(groupPath, "GroupImage.png"));
+            }
+            createMultiIcon(groupImage, Path.Combine(groupPath, "GroupIcon.ico"));
         }
 
         private static void createMultiIcon(Image iconImage, string filePath)

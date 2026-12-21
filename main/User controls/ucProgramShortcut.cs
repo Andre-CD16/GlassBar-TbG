@@ -28,6 +28,80 @@ namespace client.User_controls
             cmdDelete.Text = Lang.T("group.delete");
             txtShortcutName.Text = Lang.T("shortcut.namePlaceholder");
             picShortcut.AllowDrop = true;
+            ApplyTheme();
+        }
+
+        // ---------- Nouveau style (couleurs du thème, icônes dessinées) ----------
+
+        private static Image arrowUp, arrowUpOff, arrowDown, arrowDownOff;
+
+        private void ApplyTheme()
+        {
+            int s = Theme.S(16);
+            if (arrowUp == null)
+            {
+                arrowUp = IconLibrary.RenderUiGlyph(IconLibrary.UiChevronUp, Theme.Sub, s, 2.2f);
+                arrowUpOff = IconLibrary.RenderUiGlyph(IconLibrary.UiChevronUp, Theme.Border, s, 2.2f);
+                arrowDown = IconLibrary.RenderUiGlyph(IconLibrary.UiChevronDown, Theme.Sub, s, 2.2f);
+                arrowDownOff = IconLibrary.RenderUiGlyph(IconLibrary.UiChevronDown, Theme.Border, s, 2.2f);
+            }
+            foreach (Button b in new[] { cmdNumUp, cmdNumDown })
+            {
+                b.Size = new Size(Theme.S(18), Theme.S(18));
+                b.BackgroundImageLayout = ImageLayout.Center;
+                b.FlatAppearance.MouseOverBackColor = Theme.BtnHover;
+                b.FlatAppearance.MouseDownBackColor = Theme.BtnHover;
+            }
+            cmdNumUp.AccessibleName = "Monter";
+            cmdNumDown.AccessibleName = "Descendre";
+
+            txtShortcutName.ForeColor = Theme.Text;
+            txtShortcutName.Font = Theme.UiFont(10.5F);
+
+            // Crayon et corbeille dessinés (visibles en thème clair comme en sombre)
+            pictureBox1.Image = IconLibrary.RenderUiGlyph(IconLibrary.UiPencil, Theme.Sub, Theme.S(18), 1.8f);
+            pictureBox1.SizeMode = PictureBoxSizeMode.CenterImage;
+            pictureBox1.Size = new Size(Theme.S(30), Theme.S(30));
+
+            cmdDelete.Text = "";
+            cmdDelete.AccessibleName = Lang.T("group.delete");
+            cmdDelete.FlatAppearance.BorderSize = 0;
+            cmdDelete.BackgroundImage = IconLibrary.RenderUiGlyph(IconLibrary.UiTrash, Theme.Sub, Theme.S(18), 1.8f);
+            cmdDelete.BackgroundImageLayout = ImageLayout.Center;
+            cmdDelete.Size = new Size(Theme.S(32), Theme.S(32));
+            cmdDelete.FlatAppearance.MouseOverBackColor = Theme.BtnHover;
+            new ToolTip().SetToolTip(cmdDelete, Lang.T("group.delete"));
+
+            SetRowColor(Theme.Card);
+        }
+
+        private void SetRowColor(Color color)
+        {
+            this.BackColor = color;
+            txtShortcutName.BackColor = color;
+            cmdNumUp.BackColor = color;
+            cmdNumDown.BackColor = color;
+            cmdDelete.BackColor = color;
+            pictureBox1.BackColor = color;
+        }
+
+        // Place les éléments de la ligne selon sa largeur
+        private void LayoutRow()
+        {
+            int h = this.Height;
+            cmdNumUp.Location = new Point(Theme.S(8), h / 2 - Theme.S(18));
+            cmdNumDown.Location = new Point(Theme.S(8), h / 2);
+            picShortcut.Location = new Point(Theme.S(36), (h - picShortcut.Height) / 2);
+            cmdDelete.Location = new Point(this.Width - Theme.S(8) - cmdDelete.Width, (h - cmdDelete.Height) / 2);
+            pictureBox1.Location = new Point(cmdDelete.Left - Theme.S(4) - pictureBox1.Width, (h - pictureBox1.Height) / 2);
+            txtShortcutName.Location = new Point(picShortcut.Right + Theme.S(14), (h - txtShortcutName.Height) / 2);
+            txtShortcutName.Width = Math.Max(Theme.S(60), pictureBox1.Left - Theme.S(10) - txtShortcutName.Left);
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            LayoutRow();
         }
 
         private void ucProgramShortcut_Load(object sender, EventArgs e)
@@ -58,7 +132,7 @@ namespace client.User_controls
                 txtShortcutName.Text = Shortcut.name;
             }
             */
-            txtShortcutName.Width = this.Width - (txtShortcutName.Bounds.Left) - (this.Width - pictureBox1.Bounds.Left);
+            LayoutRow();
 
 
             String cacheIconPath = MotherForm.Category.generateCachePath(Shortcut);
@@ -129,22 +203,22 @@ namespace client.User_controls
             if (Position == 0)
             {
                 cmdNumUp.Enabled = false;
-                cmdNumUp.BackgroundImage = global::client.Properties.Resources.NumUpGray;
+                cmdNumUp.BackgroundImage = arrowUpOff;
             } else
             {
                 cmdNumUp.Enabled = true;
-                cmdNumUp.BackgroundImage = global::client.Properties.Resources.NumUp;
+                cmdNumUp.BackgroundImage = arrowUp;
             }
 
             if (Position == MotherForm.Category.ShortcutList.Count - 1)
             {
                 cmdNumDown.Enabled = false;
-                cmdNumDown.BackgroundImage = global::client.Properties.Resources.NumDownGray;
+                cmdNumDown.BackgroundImage = arrowDownOff;
 
             } else
             {
                 cmdNumDown.Enabled = true;
-                cmdNumDown.BackgroundImage = global::client.Properties.Resources.NumDown;
+                cmdNumDown.BackgroundImage = arrowDown;
             }
         }
 
@@ -206,19 +280,13 @@ namespace client.User_controls
             txtShortcutName.Enabled = true;
             txtShortcutName.TabStop = false; // Deselecting textbox text
 
-            this.BackColor = Color.FromArgb(31, 31, 31);
-            txtShortcutName.BackColor = Color.FromArgb(31, 31, 31);
-            cmdNumUp.BackColor = Color.FromArgb(31, 31, 31);
-            cmdNumDown.BackColor = Color.FromArgb(31, 31, 31);
+            SetRowColor(Theme.Card);
         }
 
         public void ucSelected()
         {
 
-            this.BackColor = Color.FromArgb(26, 26, 26);
-            txtShortcutName.BackColor = Color.FromArgb(26, 26, 26);
-            cmdNumUp.BackColor = Color.FromArgb(26, 26, 26);
-            cmdNumDown.BackColor = Color.FromArgb(26, 26, 26);
+            SetRowColor(Theme.Btn);
 
         }
 
@@ -253,7 +321,7 @@ namespace client.User_controls
         {
             try
             {
-                txtShortcutName.Width = this.Width - (txtShortcutName.Bounds.Left) - (this.Width - pictureBox1.Bounds.Left);
+                LayoutRow();
 
                 if (!txtShortcutName.Focused)
                 {
