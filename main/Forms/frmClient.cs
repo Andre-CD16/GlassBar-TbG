@@ -38,9 +38,8 @@ namespace client.Forms
 
             currentVersion.Text = "v" + System.Reflection.Assembly.GetEntryAssembly().GetName().Version.ToString();
 
-            // Vérification de la dernière version : désactivée pour l'instant,
-            // elle sera reliée à notre propre dépôt GitHub (étape 4)
-            // githubVersion.Text = Task.Run(() => getVersionData()).Result;
+            // Vérification des mises à jour sur notre dépôt GitHub (en arrière-plan, sans bloquer la fenêtre)
+            Shown += async (s, e) => await CheckForUpdateAsync();
 
             if (arguments.Count > 2 && arguments[1] == "editingGroupMode" && Directory.Exists(Path.Combine(Paths.ConfigPath, arguments[2])))
             {
@@ -238,27 +237,69 @@ namespace client.Forms
             control.BackColor = Color.FromArgb(3, 3, 3);
         }
 
-        private static async Task<String> getVersionData()
+        // Demande à GitHub le numéro de la dernière release (ex. "v1.1.0"), ou null si impossible
+        private static async Task<string> getVersionData()
         {
             try
             {
-                HttpClient client = new HttpClient();
-                client.DefaultRequestHeaders.Add("User-Agent", "taskbar-groups");
-                var res = await client.GetAsync("https://api.github.com/repos/PikeNote/taskbar-groups-pike-beta/releases");
-                res.EnsureSuccessStatusCode();
-                string responseBody = await res.Content.ReadAsStringAsync();
-
-                JsonArray responseJSON = JsonArray.Parse(responseBody);
-                JsonObject jsonObjectData = responseJSON[0].GetObject();
-
-                return jsonObjectData["tag_name"].GetString();
+                // GitHub exige TLS 1.2 ; on l'active au cas où Windows ne le propose pas par défaut
+                System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
+                using (HttpClient client = new HttpClient { Timeout = TimeSpan.FromSeconds(8) })
+                {
+                    client.DefaultRequestHeaders.Add("User-Agent", AppInfo.Name); // GitHub refuse les requêtes sans User-Agent
+                    var res = await client.GetAsync(AppInfo.LatestReleaseApi);
+                    if (!res.IsSuccessStatusCode) return null; // 404 = aucune release publiée pour l'instant
+                    string responseBody = await res.Content.ReadAsStringAsync();
+                    JsonObject release = JsonObject.Parse(responseBody);
+                    return release["tag_name"].GetString();
+                }
             }
-            catch { return "Not found"; }
+            catch { return null; } // pas d'Internet, GitHub indisponible… on ne dérange pas l'utilisateur
+        }
+
+        // Transforme "v1.2.3" en Version 1.2.3
+        private static Version ParseTag(string tag)
+        {
+            if (string.IsNullOrEmpty(tag)) return null;
+            string clean = tag.Trim().TrimStart('v', 'V');
+            int dash = clean.IndexOf('-');
+            if (dash >= 0) clean = clean.Substring(0, dash);
+            Version v;
+            return Version.TryParse(clean, out v) ? v : null;
+        }
+
+        private async Task CheckForUpdateAsync()
+        {
+            string tag = await getVersionData();
+            Version latest = ParseTag(tag);
+            if (latest == null || lblVersion == null || IsDisposed) return;
+
+            Version cur = Assembly.GetEntryAssembly().GetName().Version;
+            Version current = new Version(cur.Major, cur.Minor, Math.Max(0, cur.Build));
+            Version remote = new Version(latest.Major, latest.Minor, Math.Max(0, latest.Build));
+            if (remote <= current) return;
+
+            // Une version plus récente existe : le texte "Version x" devient un lien vers la page des releases
+            LinkLabel update = new LinkLabel
+            {
+                Text = Lang.T("client.updateAvailable", tag),
+                Font = Theme.UiFontSemibold(9F),
+                LinkColor = Theme.AccentText,
+                ActiveLinkColor = Theme.AccentText,
+                VisitedLinkColor = Theme.AccentText,
+                BackColor = Theme.Side,
+                AutoSize = true,
+                LinkBehavior = LinkBehavior.HoverUnderline,
+                Location = lblVersion.Location
+            };
+            update.LinkClicked += (s, e) => Process.Start(AppInfo.ReleasesUrl);
+            lblVersion.Parent.Controls.Add(update);
+            lblVersion.Visible = false;
         }
 
         private void githubLink_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            System.Diagnostics.Process.Start("https://github.com/PikeNote/taskbar-groups-pike-beta");
+            System.Diagnostics.Process.Start(AppInfo.IssuesUrl);
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -316,6 +357,7 @@ namespace client.Forms
         private bool languageSelectorReady = false;
         private Panel pnlSidebar;
         private Panel pnlMain;
+        private Label lblVersion; // remplacé par un lien si une mise à jour existe
         private Panel pnlHeader;
         private FlowLayoutPanel pnlGroups;
         private Label lblEmpty;
@@ -460,7 +502,7 @@ namespace client.Forms
             bottom.Controls.Add(separator);
 
             Version v = System.Reflection.Assembly.GetEntryAssembly().GetName().Version;
-            Label lblVersion = NewLabel(Lang.T("client.version", v.Major + "." + v.Minor + "." + v.Build), Theme.UiFont(9F), Theme.Sub, Theme.Side);
+            lblVersion = NewLabel(Lang.T("client.version", v.Major + "." + v.Minor + "." + v.Build), Theme.UiFont(9F), Theme.Sub, Theme.Side);
             lblVersion.Location = new Point(0, Theme.S(194));
             bottom.Controls.Add(lblVersion);
 

@@ -1,51 +1,61 @@
-
+<h1 align="center">GlassBar-TbG</h1>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/PikeNote/taskbar-groups-pike-beta/master/main/Icon.ico" alt="Logo" width="150" height="150" />
+  <b>Group your shortcuts (apps, folders, websites, game launchers) behind a single icon in the Windows taskbar.</b><br/>
+  <a href="https://github.com/Andre-CD16/GlassBar-TbG/releases/latest">Download the latest version</a>
 </p>
-<h1 align="center">Taskbar Groups</h1>
+
 <p align="center">
-<a href="https://github.com/PikeNote/taskbar-groups-pike-beta/issues"><img alt="Issues open" src="https://img.shields.io/github/issues-raw/PikeNote/taskbar-groups-pike-beta?style=for-the-badge" height="20"/></a>
-<a href="https://github.com/PikeNote/taskbar-groups-pike-beta/"><img alt="Last commit" src="https://img.shields.io/github/last-commit/PikeNote/taskbar-groups-pike-beta?style=for-the-badge" height="20"/></a>
-<a href="https://github.com/PikeNote/taskbar-groups-pike-beta/releases"><img alt="Latest version" src="https://img.shields.io/github/v/tag/PikeNote/taskbar-groups-pike-beta?label=Latest%20Version&style=for-the-badge" height="20"/></a>
-<a href="https://github.com/PikeNote/taskbar-groups-pike-beta/blob/master/LICENSE"><img alt="Latest version" src="https://img.shields.io/github/license/PikeNote/taskbar-groups-pike-beta?style=for-the-badge" height="20"/></a>
-	
+  <a href="https://github.com/Andre-CD16/GlassBar-TbG/releases"><img alt="Latest version" src="https://img.shields.io/github/v/release/Andre-CD16/GlassBar-TbG?style=for-the-badge" height="20"/></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/Andre-CD16/GlassBar-TbG?style=for-the-badge" height="20"/></a>
 </p>
-<p align="center">
-  <b>Taskbar groups is a lightweight utility for Windows that lets the users create groups of shortcuts in the taskbar.</b>
-  
-<p align="center">
-	<a href="https://github.com/PikeNote/taskbar-groups-pike-beta/releases">Download & Release Notes</a>
-</p>
-<br />
 
-[![-----------------------------------------------------](https://user-images.githubusercontent.com/56088716/103312593-8a37ff80-49eb-11eb-91d3-75488e21a0a9.png)  ](#table-of-contents)
+GlassBar-TbG is a lightweight Windows utility based on **Taskbar Groups**. Click a group in the taskbar and a small window opens with all its shortcuts. No more cluttered desktop or taskbar.
 
-## 📖 Table of Contents
+## Features
 
-* [➤ Installation](#-how-to-download-taskbar-groups)
-* [➤ Creating your first group](#%EF%B8%8F-creating-your-first-group)
-* [➤ License](#-license)
+- **Groups of shortcuts** pinned to the taskbar: programs, folders, files, websites, game launchers.
+- **HD icons** (256 px) extracted from programs, with an automatic icon cache refresh.
+- **Windows theme style**: blurred Acrylic background that follows the light / dark Windows theme, with rounded corners.
+- **Modern interface** for the main window and the group editor, in light and dark mode.
+- **18 built-in group symbols** (games, launchers, web, code, music…) in 4 shapes, or import your own image.
+- **Your color**: pick an accent color (or any custom color, with favorites); the logo and group icons follow it.
+- **Auto close**: a group opened by mistake closes by itself when the mouse stays away (off / 3 s / 5 s / 10 s).
+- **6 languages**: English, French, Spanish, Portuguese, German, Italian (detected from Windows).
+- **Portable mode** and **update check** on this repository.
 
- [![-----------------------------------------------------](https://user-images.githubusercontent.com/56088716/103312593-8a37ff80-49eb-11eb-91d3-75488e21a0a9.png)](#how-to-download-taskbar-groups)
+## Installation
 
-##  🔽 How to download Taskbar groups:
-1. Download the TaskbarGroups.exe from [releases](https://github.com/PikeNote/taskbar-groups-pike-beta/releases)
-2. Place in any location and run
+1. Download `GlassBar-TbG.zip` from the [latest release](https://github.com/Andre-CD16/GlassBar-TbG/releases/latest).
+2. Right-click the zip → **Properties** → check **Unblock**, then extract it to a folder you will keep (for example `C:\Programs\GlassBar-TbG`).
+3. Run `GlassBar-TbG.exe`.
+4. Create a group, then click **Add to desktop** on its card. Right-click the shortcut on the desktop → **Show more options** → **Pin to taskbar** (Windows does not allow apps to pin themselves).
 
- [ ![-----------------------------------------------------](https://user-images.githubusercontent.com/56088716/103312593-8a37ff80-49eb-11eb-91d3-75488e21a0a9.png)](#creating-your-first-group)
-## 🛠️ Creating and pinning your first group
-1. Press on the "Add taskbar group"
-2. Give the group a name and an icon
-3. Click on the "Add new shortcut" and select an .exe or .lnk (repeat until you got all your desired shortcuts)
-    a. You can select multiple .exe or .lnk files at once
-    b. You can drag and drop .exe, .lnk, or folders into the add new shortcut field
-4. Save the group
-5. Left click on the group in an empty space
-6. In the folder that opens up, right click on the highlighted shortcut with the same name as your group
-7. Select "Pin to taskbar"
- [ ![-----------------------------------------------------](https://user-images.githubusercontent.com/56088716/103312593-8a37ff80-49eb-11eb-91d3-75488e21a0a9.png)](#-License)
-## 📜 License
-This project is licensed under the [MIT License](https://github.com/tjackenpacken/taskbar-groups/blob/master/LICENSE).
+> The program is not digitally signed, so Windows SmartScreen may show a warning the first time: click **More info** → **Run anyway**.
 
-![-----------------------------------------------------](https://user-images.githubusercontent.com/56088716/103312593-8a37ff80-49eb-11eb-91d3-75488e21a0a9.png)
+Requirements: Windows 10 or 11, .NET Framework 4.7.2 (included in Windows).
+
+## Building from source
+
+1. Install **Visual Studio Community** with the **.NET desktop development** workload.
+2. Clone this repository and open `TaskbarGroups.sln`.
+3. Build once in **Debug** (`Ctrl + Shift + B`), then in **Release** if you want the release version.
+4. The program is created in `main\bin\<Debug|Release>\GlassBar-TbG.exe`.
+
+Translations are plain text files in `Shared/Languages` (`Lang_xx.txt`, one `key = value` per line).
+
+## Credits
+
+- Based on [Taskbar Groups](https://github.com/tjackenpacken/taskbar-groups) by Jack Schierbeck and the [fork by PikeNote](https://github.com/PikeNote/taskbar-groups-pike-beta) (MIT License).
+- Group symbols adapted from [Lucide](https://lucide.dev) (ISC License).
+- See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
+
+## License
+
+MIT License, see [LICENSE](LICENSE).
+
+---
+
+### En français
+
+GlassBar-TbG regroupe tes raccourcis (logiciels, dossiers, sites web, launchers de jeux) derrière une seule icône de la barre des tâches Windows. Télécharge la [dernière version](https://github.com/Andre-CD16/GlassBar-TbG/releases/latest), extrais le zip, lance `GlassBar-TbG.exe`, crée un groupe puis clique sur **Ajouter au bureau** et épingle le raccourci à la barre des tâches.
