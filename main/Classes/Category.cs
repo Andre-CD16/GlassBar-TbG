@@ -282,10 +282,10 @@ namespace client.Classes
                     }
                     else if (Directory.Exists(programPath))
                     {
-                        finalImage = handleFolder.GetFolderIcon(programPath).ToBitmap();
+                        finalImage = HighResIcon.Get(programPath);
                     } else 
                     {
-                        finalImage = Icon.ExtractAssociatedIcon(programPath).ToBitmap();
+                        finalImage = HighResIcon.Get(programPath);
                     }
 
 

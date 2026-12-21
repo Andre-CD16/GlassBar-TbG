@@ -62,10 +62,16 @@ namespace client.User_controls
             Image bkgImg = (Image)(new Bitmap(1, 1));
             
 
+            // Si le cache contient une ancienne icône en basse définition (32 px ou moins),
+            // on l'ignore pour réextraire l'icône en HD. Le prochain Save mettra le cache à jour.
+            bool cacheValide = false;
             if (File.Exists(cacheIconPath))
             {
-                bkgImg = frmGroup.BitmapFromFile(cacheIconPath); 
-            } else
+                bkgImg = frmGroup.BitmapFromFile(cacheIconPath);
+                cacheValide = bkgImg.Width > 32 && !HighResIcon.IsCornerIcon(bkgImg);
+            }
+
+            if (!cacheValide)
             {
                 if (Shortcut.isWindowsApp)
                 {
@@ -83,7 +89,7 @@ namespace client.User_controls
                     }
                     else
                     {
-                        bkgImg = Icon.ExtractAssociatedIcon(Shortcut.FilePath).ToBitmap();
+                        bkgImg = HighResIcon.Get(Shortcut.FilePath);
                     }
 
                 }
@@ -91,7 +97,7 @@ namespace client.User_controls
                 {
                     try
                     {
-                        bkgImg = handleFolder.GetFolderIcon(Shortcut.FilePath).ToBitmap();
+                        bkgImg = HighResIcon.Get(Shortcut.FilePath);
                     }
                     catch (Exception ex)
                     {

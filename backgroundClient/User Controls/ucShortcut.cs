@@ -31,6 +31,23 @@ namespace backgroundClient.User_controls
             toolTip1.SetToolTip(this, Psc.name);
             picIcon.Location = new System.Drawing.Point(MotherForm.ucShortcutIconLocation, MotherForm.ucShortcutIconLocation);
             picIcon.Size = new System.Drawing.Size(MotherForm.ucShortcutIconSize, MotherForm.ucShortcutIconSize);
+
+            // Mode "Thème Windows" : on dessine l'icône nous-mêmes pour garder sa transparence sur le fond flouté
+            if (MotherForm.ModeTheme && bkgImage != null)
+            {
+                picIcon.BackgroundImage = null;
+                iconeAlpha = WindowEffects.CreateAlphaBitmap(bkgImage, picIcon.Width, picIcon.Height);
+                picIcon.Paint += picIcon_PaintAlpha;
+                this.Disposed += (s, ev) => WindowEffects.FreeAlphaBitmap(iconeAlpha);
+            }
+        }
+
+        // Bitmap de l'icône prêt pour un dessin transparent (mode Thème Windows)
+        private IntPtr iconeAlpha = IntPtr.Zero;
+
+        private void picIcon_PaintAlpha(object sender, PaintEventArgs e)
+        {
+            WindowEffects.DrawAlphaBitmap(e.Graphics, iconeAlpha, picIcon.Width, picIcon.Height);
         }
 
         public void ucShortcut_Click(object sender, EventArgs e)

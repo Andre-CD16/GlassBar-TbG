@@ -71,11 +71,11 @@ namespace client.Classes
                         return getLogo(filesInDir.Last().FullName, file);
                     }
                 }
-                return Icon.ExtractAssociatedIcon(file).ToBitmap();
+                return HighResIcon.Get(file);
 
             } else
             {
-                return Icon.ExtractAssociatedIcon(file).ToBitmap();
+                return HighResIcon.Get(file);
             }
         }
 
@@ -95,7 +95,7 @@ namespace client.Classes
             }
             else
             {
-                return Icon.ExtractAssociatedIcon(defaultFile).ToBitmap();
+                return HighResIcon.Get(defaultFile);
             }
         }
 

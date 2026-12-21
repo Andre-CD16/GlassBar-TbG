@@ -102,6 +102,12 @@ namespace backgroundClient.Classes
                 throw new ArgumentException("name");
             }
 
+            // Mode "Thème Windows" : couleur de base claire ou sombre selon le thème de Windows
+            if (name == "theme")
+            {
+                return WindowEffects.ThemeTint(WindowEffects.IsLightTheme());
+            }
+
             KnownColor knownColor;
 
             if (Enum.TryParse(name, out knownColor))

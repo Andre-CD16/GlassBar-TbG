@@ -53,6 +53,7 @@ namespace client.Forms
             System.Runtime.ProfileOptimization.StartProfile("frmGroup.Profile");
 
             InitializeComponent();
+            AjouterOptionThemeWindows();
 
             // Setting default category properties  
             Category = new Category { ShortcutList = new List<ProgramShortcut>() };
@@ -73,6 +74,7 @@ namespace client.Forms
             System.Runtime.ProfileOptimization.StartProfile("frmGroup.Profile");
 
             InitializeComponent();
+            AjouterOptionThemeWindows();
 
             // Setting properties
             Category = category;
@@ -95,6 +97,10 @@ namespace client.Forms
             if (Category.ColorString == "sys")
             {
                 radioSystem.Checked = true;
+            }
+            else if (Category.ColorString == "theme")
+            {
+                radioTheme.Checked = true;
             } else
             {
                 Color categoryColor = ImageFunctions.FromString(Category.ColorString);
@@ -443,7 +449,7 @@ namespace client.Forms
                 }
                 else
                 {
-                    return Icon.ExtractAssociatedIcon(file).ToBitmap();
+                    return HighResIcon.Get(file);
                 }
             }
             else
@@ -579,7 +585,7 @@ namespace client.Forms
                 if (!string.IsNullOrEmpty(iconLC) && !iconLC.Contains("http"))
                 {
 
-                    return Icon.ExtractAssociatedIcon(Path.GetFullPath(expandEnvironment(iconLC))).ToBitmap();
+                    return HighResIcon.Get(Path.GetFullPath(expandEnvironment(iconLC)));
                 }
                 else if (string.IsNullOrEmpty(iconLC) && (targetPath == "" || !System.IO.File.Exists(targetPath)))
                 {
@@ -587,11 +593,11 @@ namespace client.Forms
 
                 } else
                 {
-                    return Icon.ExtractAssociatedIcon(Path.GetFullPath(expandEnvironment(targetPath))).ToBitmap();
+                    return HighResIcon.Get(Path.GetFullPath(expandEnvironment(targetPath)));
                 }
             } catch (Exception e)
             {
-                return Icon.ExtractAssociatedIcon(Path.GetFullPath(expandEnvironment(file))).ToBitmap();
+                return HighResIcon.Get(Path.GetFullPath(expandEnvironment(file)));
             }
             
            
@@ -884,6 +890,47 @@ namespace client.Forms
         {
             Category.ColorString = System.Drawing.ColorTranslator.ToHtml(Color.FromArgb(230, 230, 230));
             //pnlCustomColor.Visible = false;
+        }
+
+        // ---------- Option "Thème Windows" (fond flouté Acrylic, clair / sombre automatique) ----------
+
+        private RadioButton radioTheme;
+
+        // Ajoute le bouton "Thème Windows" dans l'onglet Color Config.
+        // Les options existantes sont décalées à gauche pour lui faire de la place.
+        private void AjouterOptionThemeWindows()
+        {
+            radioDark.Left = 12;
+            radioLight.Left = 12;
+            radioSystem.Left = 12;
+            radioCustom.Left = 12;
+            pnlCustomColor.Left = 131;
+            pnlCustomColor1.Left = 154;
+
+            radioTheme = new RadioButton();
+            radioTheme.AutoSize = true;
+            radioTheme.Font = new Font("Segoe UI", 10F, FontStyle.Regular, GraphicsUnit.Point, ((byte)(0)));
+            radioTheme.ForeColor = Color.White;
+            radioTheme.Location = new Point(165, 4);
+            radioTheme.Name = "radioTheme";
+            radioTheme.Text = "Thème Windows";
+            radioTheme.UseVisualStyleBackColor = true;
+            radioTheme.Click += new EventHandler(this.radioTheme_Click);
+
+            Label lblThemeInfo = new Label();
+            lblThemeInfo.AutoSize = true;
+            lblThemeInfo.Font = new Font("Segoe UI", 8.25F, FontStyle.Regular, GraphicsUnit.Point, ((byte)(0)));
+            lblThemeInfo.ForeColor = Color.Gray;
+            lblThemeInfo.Location = new Point(183, 28);
+            lblThemeInfo.Text = "Fond flouté\nclair / sombre auto";
+
+            colorConfigPage.Controls.Add(radioTheme);
+            colorConfigPage.Controls.Add(lblThemeInfo);
+        }
+
+        private void radioTheme_Click(object sender, EventArgs e)
+        {
+            Category.ColorString = "theme";
         }
 
         private void radioSystem_Click(object sender, EventArgs e)

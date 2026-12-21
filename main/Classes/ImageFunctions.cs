@@ -66,11 +66,35 @@ namespace client.Classes
             return new Icon(ms);
         }
 
+        // Vrai si Windows (barre des tâches / menu Démarrer) est en mode clair
+        public static bool IsWindowsLightTheme()
+        {
+            try
+            {
+                using (Microsoft.Win32.RegistryKey key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+                {
+                    if (key == null) return false;
+                    object value = key.GetValue("SystemUsesLightTheme") ?? key.GetValue("AppsUseLightTheme");
+                    return value is int && (int)value == 1;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public static Color FromString(string name)
         {
             if (String.IsNullOrWhiteSpace(name))
             {
                 throw new ArgumentException("name");
+            }
+
+            // Mode "Thème Windows" : couleur claire ou sombre selon le thème de Windows
+            if (name == "theme")
+            {
+                return IsWindowsLightTheme() ? Color.FromArgb(243, 243, 243) : Color.FromArgb(32, 32, 32);
             }
 
             KnownColor knownColor;

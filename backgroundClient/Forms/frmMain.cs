@@ -50,6 +50,11 @@ namespace backgroundClient
 
         private Category loadedCat;
 
+        // Mode "Thème Windows" : fond flouté Acrylic qui suit le thème clair / sombre
+        private bool modeTheme;
+        private bool themeClair;
+        public bool ModeTheme { get { return modeTheme; } }
+
         private Jumplist jumpList;
 
         public int ucShortcutSize;
@@ -95,7 +100,8 @@ namespace backgroundClient
 
             this.SetStyle(ControlStyles.SupportsTransparentBackColor, true);
             this.BackColor = Category.FromString(category.ColorString);
-            Opacity = (1 - (category.Opacity / 100));
+            if (category.ColorString != "theme") // En mode Thème Windows, la fenêtre reste opaque (voir plus bas)
+                Opacity = (1 - (category.Opacity / 100));
 
             this.TopLevel = true;
             this.TopMost = true;
@@ -130,6 +136,15 @@ namespace backgroundClient
                 HoverColor = ColorTranslator.FromHtml(category.HoverColor);
             }
 
+            // Mode "Thème Windows" : on remplace la couleur unie par un fond flouté (Acrylic)
+            modeTheme = category.ColorString == "theme";
+            if (modeTheme)
+            {
+                themeClair = WindowEffects.IsLightTheme();
+                this.BackColor = Color.Black; // Le noir est la zone où Windows affiche le flou
+                HoverColor = themeClair ? Color.FromArgb(200, 200, 200) : Color.FromArgb(70, 70, 70);
+            }
+
             jumpList = new Jumplist(this.Handle);
             jumpList.buildJumplist(category.allowOpenAll, category.Name);
 
@@ -156,6 +171,15 @@ namespace backgroundClient
 
         private void frmMain_Load(object sender, EventArgs e)
         {
+            if (modeTheme)
+            {
+                // Le réglage Opacity du groupe sert ici à doser l'opacité de la teinte du verre
+                double teinte = 255 * (1 - loadedCat.Opacity / 100) * 0.7;
+                byte alpha = (byte)Math.Max(0, Math.Min(255, teinte));
+                WindowEffects.EnableAcrylic(this.Handle, WindowEffects.ThemeTint(themeClair), alpha);
+                WindowEffects.RoundCorners(this.Handle);
+            }
+
             LoadCategory();
 
             /*
