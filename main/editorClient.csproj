@@ -119,6 +119,9 @@
     <Compile Include="Forms\frmColorPicker.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\frmConfirm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Classes\IconFactory.cs" />
     <Compile Include="Classes\ImageFunctions.cs" />
     <Compile Include="Classes\Paths.cs" />

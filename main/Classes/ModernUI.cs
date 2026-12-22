@@ -21,6 +21,8 @@ namespace client.Classes
 
         // Rouge des actions destructives et des messages d'erreur
         public static Color Danger { get { return Light ? Hex("#C42B1C") : Hex("#FF8A80"); } }
+        // Rouge plein pour un bouton de suppression (texte blanc lisible dans les deux thèmes)
+        public static Color DangerFill { get { return Light ? Hex("#C42B1C") : Hex("#D9443A"); } }
 
         // Couleur choisie par l'utilisateur, telle quelle (icônes, logo)
         public static Color AccentRaw;
@@ -203,7 +205,7 @@ namespace client.Classes
     // Bouton moderne : principal (couleur d'accent), contour ou discret
     public class ModernButton : Button
     {
-        public enum Kind { Primary, Outline, Subtle, Danger }
+        public enum Kind { Primary, Outline, Subtle, Danger, DangerSolid }
 
         public Kind Style { get; set; } = Kind.Subtle;
         public bool ShowPlus { get; set; } = false;
@@ -246,6 +248,8 @@ namespace client.Classes
                     fill = hover ? Theme.AccentHover : Theme.Accent; border = fill; text = Theme.OnAccent; break;
                 case Kind.Outline:
                     fill = hover ? Theme.Btn : GetParentColor(); border = Theme.ToggleBorder; text = Theme.Text; break;
+                case Kind.DangerSolid:
+                    fill = hover ? Theme.Mix(Theme.DangerFill, Color.Black, 0.12f) : Theme.DangerFill; border = fill; text = Color.White; break;
                 case Kind.Danger:
                     fill = hover ? Theme.Btn : GetParentColor(); border = fill; text = Theme.Danger; break;
                 default:

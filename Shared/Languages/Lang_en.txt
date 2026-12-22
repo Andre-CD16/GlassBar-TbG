@@ -162,3 +162,4 @@ color.green = Green
 color.blue = Blue
 color.quick = Quick colors
 color.ok = Apply
+group.confirmDeleteNamed = Delete the group "{0}"? Its shortcut on the desktop and in the taskbar will stop working. The programs themselves are not deleted.

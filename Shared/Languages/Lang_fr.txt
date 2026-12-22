@@ -160,3 +160,4 @@ color.green = Vert
 color.blue = Bleu
 color.quick = Couleurs rapides
 color.ok = Valider
+group.confirmDeleteNamed = Supprimer le groupe « {0} » ? Son raccourci sur le bureau et dans la barre des tâches ne fonctionnera plus. Les logiciels eux-mêmes ne sont pas supprimés.

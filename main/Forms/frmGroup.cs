@@ -1304,6 +1304,17 @@ namespace client.Forms
 
         private void openDeleteConformation(object sender, EventArgs e)
         {
+            // Nouvelle interface : vraie fenêtre de confirmation au style de l'application
+            // (l'ancien petit panneau s'affichait hors de la fenêtre ou derrière les cartes, d'où le clic "sans effet")
+            if (modernReady)
+            {
+                if (frmConfirm.Ask(this, Lang.T("group.deleteGroup"),
+                                   Lang.T("group.confirmDeleteNamed", Category.Name),
+                                   Lang.T("group.delete")))
+                    cmdDelete_Click(sender, e);
+                return;
+            }
+
             Point deleteButton = cmdDelete.FindForm().PointToClient(cmdDelete.Parent.PointToScreen(cmdDelete.Location));
             pnlDeleteConfo.Location = new Point(deleteButton.X - 63, deleteButton.Y - 100);
             pnlDeleteConfo.Visible = true;

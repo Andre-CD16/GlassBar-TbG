@@ -160,3 +160,4 @@ color.green = Verde
 color.blue = Azul
 color.quick = Cores rápidas
 color.ok = Aplicar
+group.confirmDeleteNamed = Eliminar o grupo «{0}»? O atalho no ambiente de trabalho e na barra de tarefas deixará de funcionar. Os programas não são eliminados.

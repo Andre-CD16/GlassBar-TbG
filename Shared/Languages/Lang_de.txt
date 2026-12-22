@@ -160,3 +160,4 @@ color.green = Grün
 color.blue = Blau
 color.quick = Schnellfarben
 color.ok = Übernehmen
+group.confirmDeleteNamed = Gruppe „{0}" löschen? Ihre Verknüpfung auf dem Desktop und in der Taskleiste funktioniert dann nicht mehr. Die Programme selbst werden nicht gelöscht.

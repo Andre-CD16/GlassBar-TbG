@@ -160,3 +160,4 @@ color.green = Verde
 color.blue = Azul
 color.quick = Colores rápidos
 color.ok = Aplicar
+group.confirmDeleteNamed = ¿Eliminar el grupo «{0}»? Su acceso directo en el escritorio y en la barra de tareas dejará de funcionar. Los programas no se eliminan.

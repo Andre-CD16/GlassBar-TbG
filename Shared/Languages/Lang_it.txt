@@ -160,3 +160,4 @@ color.green = Verde
 color.blue = Blu
 color.quick = Colori rapidi
 color.ok = Applica
+group.confirmDeleteNamed = Eliminare il gruppo «{0}»? Il suo collegamento sul desktop e nella barra delle applicazioni non funzionerà più. I programmi non vengono eliminati.
