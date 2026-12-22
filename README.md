@@ -12,6 +12,24 @@
 
 GlassBar-TbG is a lightweight Windows utility based on **Taskbar Groups**. Click a group in the taskbar and a small window opens with all its shortcuts. No more cluttered desktop or taskbar.
 
+<p align="center">
+  <img src="docs/images/groupe-ouvert.png" alt="Group opened from the taskbar" width="460"/>
+</p>
+
+## Screenshots
+
+| Main window | New group |
+|---|---|
+| ![Main window](docs/images/fenetre-principale.png) | ![New group](docs/images/creation-groupe.png) |
+
+| Group editor | Group icons |
+|---|---|
+| ![Group editor](docs/images/editeur.png) | ![Group icons](docs/images/editeur-02.png) |
+
+| Appearance | Color picker |
+|---|---|
+| ![Appearance](docs/images/apparence.png) | ![Color picker](docs/images/couleur.png) |
+
 ## Features
 
 - **Groups of shortcuts** pinned to the taskbar: programs, folders, files, websites, game launchers.
