@@ -599,6 +599,7 @@ namespace client.Forms
                 }
                 catch { }
             }
+            ShellLink.RefreshIconCache(); // v1.0.2 : la barre des tâches relit les icônes tout de suite
             Application.Restart();
         }
 
@@ -660,7 +661,7 @@ namespace client.Forms
             {
                 IWshRuntimeLibrary.IWshShortcut newShortcut = (IWshRuntimeLibrary.IWshShortcut)wshShell.CreateShortcut(filePath);
                 newShortcut.TargetPath = Paths.BackgroundApplication;
-                newShortcut.IconLocation = Path.Combine(Paths.ConfigPath, newShortcut.Arguments.Trim(), "GroupIcon.ico");
+                newShortcut.IconLocation = Category.ShortcutIconPath(Path.Combine(Paths.ConfigPath, newShortcut.Arguments.Trim())); // v1.0.2
                 newShortcut.WorkingDirectory = Path.Combine(Paths.ConfigPath, newShortcut.Arguments.Trim());
                 newShortcut.Save();
             }

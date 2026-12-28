@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -29,6 +30,89 @@ namespace client.Classes
             IPersistFile newShortcutSave = (IPersistFile)newShortcut;
             newShortcutSave.Save(saveLocation, true);
         }
+
+        // v1.0.2 : met à jour l'icône d'un raccourci existant (bureau, barre des tâches...),
+        // seulement s'il lance bien ce groupe (même programme d'arrière-plan + même nom de groupe en argument).
+        // On passe par IShellLink (et non WshShell) pour conserver l'AppUserModelID du raccourci,
+        // sinon les groupes s'empileraient sur la même icône dans la barre des tâches.
+        public static bool RefreshGroupIcon(string lnkPath, string backgroundExe, string groupName, string iconLocation)
+        {
+            IShellLinkW link = null;
+            try
+            {
+                link = (IShellLinkW)new CShellLink();
+                // Interface IPersistFile de .NET (ComTypes) : celle déclarée plus bas a un Load mal déclaré
+                // (long marshalé en U4), qui plante dès qu'on l'appelle
+                var file = (System.Runtime.InteropServices.ComTypes.IPersistFile)link;
+                file.Load(lnkPath, 0); // 0 = lecture
+
+                StringBuilder target = new StringBuilder(1024);
+                link.GetPath(target, target.Capacity, IntPtr.Zero, 0);
+                StringBuilder args = new StringBuilder(1024);
+                link.GetArguments(args, args.Capacity);
+
+                // On compare le nom du .exe (et pas le chemin complet) pour couvrir aussi le mode portable
+                if (!string.Equals(Path.GetFileName(target.ToString()), Path.GetFileName(backgroundExe), StringComparison.OrdinalIgnoreCase)) return false;
+                if (!string.Equals(args.ToString().Trim(), groupName, StringComparison.Ordinal)) return false;
+
+                link.SetIconLocation(iconLocation, 0);
+                file.Save(lnkPath, true);
+
+                // Prévient l'Explorateur que ce raccourci a changé
+                SHChangeNotify(SHCNE_UPDATEITEM, SHCNF_PATHW, lnkPath, IntPtr.Zero);
+                return true;
+            }
+            catch
+            {
+                return false; // raccourci illisible ou protégé : on le laisse tel quel
+            }
+            finally
+            {
+                if (link != null) Marshal.ReleaseComObject(link);
+            }
+        }
+
+        // v1.0.2 : demande à Windows de relire les icônes (bureau, barre des tâches, menu Démarrer)
+        public static void NotifyIconsChanged()
+        {
+            try { SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, IntPtr.Zero, IntPtr.Zero); } catch { }
+        }
+
+        // v1.0.2 : prévient l'Explorateur qu'un fichier a été créé ou supprimé (bureau)
+        public static void NotifyCreated(string path) { try { SHChangeNotify(SHCNE_CREATE, SHCNF_PATHW, path, IntPtr.Zero); } catch { } }
+        public static void NotifyDeleted(string path) { try { SHChangeNotify(SHCNE_DELETE, SHCNF_PATHW, path, IntPtr.Zero); } catch { } }
+
+        // v1.0.2 : vide et relit le cache d'icônes de l'Explorateur (barre des tâches comprise),
+        // sans fermer les fenêtres. ie4uinit.exe est un outil intégré à Windows.
+        public static void RefreshIconCache()
+        {
+            try
+            {
+                string tool = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "ie4uinit.exe");
+                if (!File.Exists(tool)) return;
+                var info = new System.Diagnostics.ProcessStartInfo(tool, "-show")
+                {
+                    CreateNoWindow = true,
+                    UseShellExecute = false,
+                    WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
+                };
+                using (var p = System.Diagnostics.Process.Start(info)) { p?.WaitForExit(5000); }
+            }
+            catch { }
+        }
+
+        private const int SHCNE_CREATE = 0x00000002;
+        private const int SHCNE_DELETE = 0x00000004;
+        private const int SHCNE_UPDATEITEM = 0x00002000;
+        private const int SHCNE_ASSOCCHANGED = 0x08000000;
+        private const uint SHCNF_IDLIST = 0x0000;
+        private const uint SHCNF_PATHW = 0x0005;
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+        private static extern void SHChangeNotify(int wEventId, uint uFlags, string dwItem1, IntPtr dwItem2);
+
+        [DllImport("shell32.dll")]
+        private static extern void SHChangeNotify(int wEventId, uint uFlags, IntPtr dwItem1, IntPtr dwItem2);
 
         #region COM APIs
         [ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

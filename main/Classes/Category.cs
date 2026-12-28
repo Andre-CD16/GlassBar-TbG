@@ -95,7 +95,7 @@ namespace client.Classes
                 AppInfo.AppId + ".menu." + this.Name,
                 groupPath + " shortcut",
                 groupPath,
-                Path.Combine(groupPath, "GroupIcon.ico"),
+                ShortcutIconPath(groupPath),
                 tempLnk,
                 this.Name
             );
@@ -149,12 +149,15 @@ namespace client.Classes
                 // Through shellLink.cs class, pass through into the function information on how to construct the icon
                 // Needed due to needing to set a unique AppUserModelID so the shortcut applications don't stack on the taskbar with the main application
                 // Tricks Windows to think they are from different applications even though they are from the same .exe
+                // v1.0.2 : copie de l'icône sous un nom nouveau, pour que Windows ne réutilise pas son ancienne image en cache
+                string shortcutIcon = WriteShortcutIcon(path);
+
                 ShellLink.InstallShortcut(
                     Paths.BackgroundApplication,
                     AppInfo.AppId + ".menu." + this.Name,
                     path + " shortcut",
                     path,
-                    Path.Combine(path, "GroupIcon.ico"),
+                    shortcutIcon,
                     Path.Combine(path, this.Name + ".lnk"),
                     this.Name
                 );
@@ -165,6 +168,10 @@ namespace client.Classes
 
                 System.IO.File.Move(Path.Combine(path, this.Name + ".lnk"),
                     Path.Combine(Paths.ShortcutsPath, Regex.Replace(this.Name, @"(_)+", " ") + ".lnk")); // Move .lnk to correct directory
+
+                // v1.0.2 : les copies déjà posées (bureau, barre des tâches, menu Démarrer) prennent la nouvelle icône
+                RefreshShortcuts(shortcutIcon);
+                ShellLink.RefreshIconCache();
             }
             catch { }
             finally
@@ -211,6 +218,118 @@ namespace client.Classes
                 img.Save(Path.Combine(groupPath, "GroupImage.png"));
             }
             createMultiIcon(groupImage, Path.Combine(groupPath, "GroupIcon.ico"));
+
+            // v1.0.2 : nouvelle icône sous un nouveau nom, puis mise à jour de tous les raccourcis du groupe
+            RefreshShortcuts(WriteShortcutIcon(groupPath));
+        }
+
+        // ---------- v1.0.2 : icône des raccourcis ----------
+        // Windows garde en cache l'image d'une icône d'après son chemin. Si on réécrit GroupIcon.ico au même endroit,
+        // les raccourcis continuent d'afficher l'ancienne image. Les raccourcis pointent donc vers une copie
+        // datée (GroupIcon_20261228193000123.ico) : chaque changement = nouveau chemin = Windows relit l'image.
+        // GroupIcon.ico reste écrit tel quel, car le programme d'arrière-plan le lit directement.
+        private const string ShortcutIconPrefix = "GroupIcon_";
+
+        // Icône actuelle des raccourcis du groupe (la copie la plus récente, sinon GroupIcon.ico)
+        public static string ShortcutIconPath(string groupPath)
+        {
+            try
+            {
+                string latest = Directory.GetFiles(groupPath, ShortcutIconPrefix + "*.ico")
+                    .OrderByDescending(f => Path.GetFileName(f), StringComparer.Ordinal)
+                    .FirstOrDefault();
+                if (latest != null) return latest;
+            }
+            catch { }
+            return Path.Combine(groupPath, "GroupIcon.ico");
+        }
+
+        // Crée une nouvelle copie datée de GroupIcon.ico et garde seulement les 3 plus récentes
+        // (une ancienne copie peut encore servir à un raccourci rangé ailleurs, qu'on n'a pas trouvé)
+        private static string WriteShortcutIcon(string groupPath)
+        {
+            string source = Path.Combine(groupPath, "GroupIcon.ico");
+            string target = Path.Combine(groupPath, ShortcutIconPrefix + DateTime.Now.ToString("yyyyMMddHHmmssfff") + ".ico");
+            System.IO.File.Copy(source, target, true);
+
+            try
+            {
+                foreach (string old in Directory.GetFiles(groupPath, ShortcutIconPrefix + "*.ico")
+                    .OrderByDescending(f => Path.GetFileName(f), StringComparer.Ordinal).Skip(3))
+                {
+                    try { System.IO.File.Delete(old); } catch { }
+                }
+            }
+            catch { }
+            return target;
+        }
+
+        // Met la nouvelle icône sur tous les raccourcis de ce groupe : dossier Shortcuts, bureau,
+        // barre des tâches (épinglés) et menu Démarrer, puis demande à Windows de rafraîchir l'affichage
+        public void RefreshShortcuts(string iconPath)
+        {
+            string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            var places = new List<Tuple<string, SearchOption>>
+            {
+                Tuple.Create(Paths.ShortcutsPath, SearchOption.TopDirectoryOnly),
+                Tuple.Create(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), SearchOption.TopDirectoryOnly),
+                Tuple.Create(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), SearchOption.TopDirectoryOnly),
+                Tuple.Create(Path.Combine(appData, @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"), SearchOption.TopDirectoryOnly),
+                Tuple.Create(Path.Combine(appData, @"Microsoft\Internet Explorer\Quick Launch"), SearchOption.TopDirectoryOnly),
+                Tuple.Create(Environment.GetFolderPath(Environment.SpecialFolder.Programs), SearchOption.AllDirectories)
+            };
+
+            foreach (var place in places)
+            {
+                try
+                {
+                    if (string.IsNullOrEmpty(place.Item1) || !Directory.Exists(place.Item1)) continue;
+                    foreach (string lnk in Directory.GetFiles(place.Item1, "*.lnk", place.Item2))
+                        ShellLink.RefreshGroupIcon(lnk, Paths.BackgroundApplication, this.Name, iconPath);
+                }
+                catch { } // dossier inaccessible : on passe au suivant
+            }
+
+            ReplaceDesktopShortcut();
+            ShellLink.NotifyIconsChanged();
+        }
+
+        // v1.0.2 : le bureau garde l'ancienne image de l'icône même quand le raccourci est modifié.
+        // Solution : si le raccourci du groupe est sur le bureau, on le supprime et on le recopie depuis
+        // le dossier Shortcuts (qui a déjà la nouvelle icône), comme le ferait l'utilisateur à la main.
+        public void ReplaceDesktopShortcut()
+        {
+            try
+            {
+                string source = Path.Combine(Paths.ShortcutsPath, Regex.Replace(this.Name, @"(_)+", " ") + ".lnk");
+                if (!System.IO.File.Exists(source)) return;
+
+                string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                string target = Path.Combine(desktop, Path.GetFileName(source));
+                if (!System.IO.File.Exists(target) || !IsGlassBarShortcut(target)) return;
+
+                System.IO.File.Delete(target);
+                ShellLink.NotifyDeleted(target);
+                System.IO.File.Copy(source, target, true);
+                ShellLink.NotifyCreated(target);
+            }
+            catch { } // fichier verrouillé ou bureau inaccessible : on laisse tel quel
+        }
+
+        // Vérifie qu'un raccourci du bureau est bien un raccourci de groupe GlassBar
+        // (et pas, par exemple, un autre raccourci qui porterait par hasard le même nom)
+        private bool IsGlassBarShortcut(string lnkPath)
+        {
+            try
+            {
+                var shell = new IWshRuntimeLibrary.WshShell();
+                var link = (IWshRuntimeLibrary.IWshShortcut)shell.CreateShortcut(lnkPath);
+                bool sameExe = string.Equals(Path.GetFileName(link.TargetPath), Path.GetFileName(Paths.BackgroundApplication), StringComparison.OrdinalIgnoreCase);
+                bool sameGroup = string.Equals((link.Arguments ?? "").Trim(), this.Name, StringComparison.Ordinal);
+                bool iconInGroup = (link.IconLocation ?? "").IndexOf(Path.Combine(Paths.ConfigPath, this.Name), StringComparison.OrdinalIgnoreCase) >= 0;
+                return (sameExe && sameGroup) || iconInGroup;
+            }
+            catch { return false; }
         }
 
         private static void createMultiIcon(Image iconImage, string filePath)

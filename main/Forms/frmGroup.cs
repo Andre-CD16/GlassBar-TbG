@@ -783,6 +783,16 @@ namespace client.Forms
                     Category.Name = Regex.Replace(txtGroupName.Text, @"\s+", "_");
 
                     Category.CreateConfig(cmdAddGroupIcon.BackgroundImage); // Creating group config files
+
+                    // v1.0.2 : comme pour Apparence, les raccourcis déjà posés (bureau, barre des tâches, menu Démarrer)
+                    // prennent la nouvelle icône, puis Windows relit ses icônes. Fait ici en plus de CreateConfig,
+                    // dont les erreurs sont avalées en silence (catch vide) et qui pourrait s'arrêter avant.
+                    try
+                    {
+                        Category.RefreshShortcuts(Category.ShortcutIconPath(Path.Combine(Paths.ConfigPath, Category.Name)));
+                        client.Classes.ShellLink.RefreshIconCache(); // nom complet : WindowsAPICodePack a aussi une classe ShellLink
+                    }
+                    catch { }
                     Client.LoadCategory(Path.Combine(Paths.ConfigPath, Category.Name)); // Loading visuals
 
                     this.Close();
